@@ -37,7 +37,7 @@ import xgboost as xgb
 import joblib
 
 app = dash.Dash(__name__, suppress_callback_exceptions=True, url_base_pathname='/app/')
-app.title = "🚀 Exoplanet Detection - ADVANCED (Binary: AUC 0.9276 | Multiclass: Acc 0.7846)"
+app.title = "Exoplanet Detection - ADVANCED (Binary: AUC 0.9276 | Multiclass: Acc 0.7846)"
 server = app.server
 
 toi_data = None
@@ -51,66 +51,66 @@ def load_data_and_models():
     
     try:
         toi_data = pd.read_csv('Space Apps Data - TOI Data (1).csv')
-        print(f"✅ Loaded exoplanet data: {toi_data.shape}")
+        print(f"Loaded exoplanet data: {toi_data.shape}")
         
         try:
             preprocessor = TOIPreprocessor.load_artifacts('artifacts/toi_preprocessor.joblib')
-            print("✅ Loaded preprocessor")
+            print("Loaded preprocessor")
         except Exception as e:
-            print(f"⚠️ Preprocessor failed to load: {e}")
+            print(f"Preprocessor failed to load: {e}")
             preprocessor = None
         
         # YENİ DEFAULT MODELLER - Hyperparameter bölümündeki başarılı ayarlar
         try:
             binary_model = joblib.load('models/new_default_binary_model.pkl')
-            print("✅ Loaded NEW DEFAULT binary model (CatBoost - Acc: 0.8940)")
-            print("   • 7 core features")
-            print("   • Hyperparameter optimized (iter=1000, lr=0.05, depth=8)")
-            print("   • Excellent performance!")
+            print("Loaded NEW DEFAULT binary model (CatBoost - Acc: 0.8940)")
+            print("   - 7 core features")
+            print("   - Hyperparameter optimized (iter=1000, lr=0.05, depth=8)")
+            print("   - Excellent performance!")
         except Exception as e:
-            print(f"⚠️ New binary model failed to load: {e}")
+            print(f"New binary model failed to load: {e}")
             try:
                 binary_model = CatBoostClassifier()
                 binary_model.load_model('models/best_binary_catboost.cbm')
-                print("⚠️ Using fallback binary model")
+                print("Using fallback binary model")
             except:
                 binary_model = CatBoostClassifier()
                 binary_model.load_model('models/catboost_toi_binary.cbm')
-                print("⚠️ Using old fallback binary model")
+                print("Using old fallback binary model")
         
         try:
             multiclass_model = joblib.load('models/new_default_multiclass_model.pkl')
-            print("✅ Loaded NEW DEFAULT multiclass model (CatBoost - Acc: 0.7408)")
-            print("   • 7 core features")
-            print("   • Hyperparameter optimized (iter=1000, lr=0.05, depth=8)")
-            print("   • Excellent performance!")
+            print("Loaded NEW DEFAULT multiclass model (CatBoost - Acc: 0.7408)")
+            print("   - 7 core features")
+            print("   - Hyperparameter optimized (iter=1000, lr=0.05, depth=8)")
+            print("   - Excellent performance!")
         except Exception as e:
-            print(f"⚠️ New multiclass model failed to load: {e}")
+            print(f"New multiclass model failed to load: {e}")
             try:
                 # Load the new advanced multiclass pipeline
                 pipeline_data = joblib.load('models/advanced_multiclass_pipeline.pkl')
                 multiclass_model = pipeline_data['calibrated_models']['catboost']
-                print("⚠️ Using advanced multiclass pipeline")
+                print("Using advanced multiclass pipeline")
             except Exception as e2:
-                print(f"⚠️ Advanced pipeline failed to load: {e2}")
+                print(f"Advanced pipeline failed to load: {e2}")
                 try:
                     multiclass_model = joblib.load('models/best_multiclass_xgboost.pkl')
-                    print("⚠️ Using XGBoost fallback model")
+                    print("Using XGBoost fallback model")
                 except Exception as e3:
-                    print(f"⚠️ XGBoost model failed to load: {e3}")
+                    print(f"XGBoost model failed to load: {e3}")
                     multiclass_model = CatBoostClassifier()
                     multiclass_model.load_model('models/catboost_toi_multiclass.cbm')
-                    print("⚠️ Using old fallback multiclass model")
+                    print("Using old fallback multiclass model")
         
-        print("\n🏆 NEW DEFAULT MODELS LOADED!")
-        print("   ✅ Hyperparameter optimized")
-        print("   ✅ 7 core features only")
-        print("   ✅ Excellent accuracy (89.4% binary, 74.1% multiclass)")
-        print("   ✅ Ready for predictions!")
+        print("\nNEW DEFAULT MODELS LOADED!")
+        print("   - Hyperparameter optimized")
+        print("   - 7 core features only")
+        print("   - Excellent accuracy (89.4% binary, 74.1% multiclass)")
+        print("   - Ready for predictions!")
         return True
         
     except Exception as e:
-        print(f"❌ Error loading data/models: {e}")
+        print(f"Error loading data/models: {e}")
         import traceback
         traceback.print_exc()
         return False
@@ -565,7 +565,7 @@ def render_predictions_tab():
             
             # Model Selection
             html.Div([
-                html.Button("⚙️ Custom Hyperparameters", id='toggle-hyperparameter-btn', n_clicks=0,
+                html.Button("Custom Hyperparameters", id='toggle-hyperparameter-btn', n_clicks=0,
                            style={
                                'padding': '10px 30px',
                                'background': '#1a1a1a',
@@ -1773,18 +1773,18 @@ def create_loading_animation(animation_type="spinner", text="Loading...", size="
                 html.Div("Processing Data...", className="loading-text", style={'margin-top': '15px'})
             ], style={'text-align': 'center', 'margin-bottom': '20px'}),
             html.Div([
-                html.Div("🔄 Data Processing Pipeline:", style={
+                html.Div("Data Processing Pipeline:", style={
                     'color': '#cccccc',
                     'font-size': '0.9rem',
                     'margin-bottom': '10px',
                     'text-align': 'left'
                 }),
                 html.Div([
-                    html.Div("📊 Loading dataset...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("🔧 Feature engineering...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("🧹 Data cleaning...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("⚖️ Handling missing values...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("📏 Scaling features...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'})
+                    html.Div("Loading dataset...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Feature engineering...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Data cleaning...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Handling missing values...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Scaling features...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'})
                 ], style={'padding-left': '20px'})
             ])
         ], style={'text-align': 'center'})
@@ -1801,18 +1801,18 @@ def create_loading_animation(animation_type="spinner", text="Loading...", size="
                 html.Div("Training AI Models...", className="loading-text", style={'margin-top': '15px'})
             ], style={'text-align': 'center', 'margin-bottom': '20px'}),
             html.Div([
-                html.Div("🤖 Model Training Pipeline:", style={
+                html.Div("Model Training Pipeline:", style={
                     'color': '#cccccc',
                     'font-size': '0.9rem',
                     'margin-bottom': '10px',
                     'text-align': 'left'
                 }),
                 html.Div([
-                    html.Div("🎯 Preparing training data...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("🌲 Training CatBoost models...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("⚡ Optimizing hyperparameters...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("📈 Cross-validation...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
-                    html.Div("💾 Saving trained models...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'})
+                    html.Div("Preparing training data...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Training CatBoost models...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Optimizing hyperparameters...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Cross-validation...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("Saving trained models...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'})
                 ], style={'padding-left': '20px'})
             ])
         ], style={'text-align': 'center'})
@@ -2009,7 +2009,7 @@ def upload_data(contents, filename):
             options = [{'label': '-- Skip this column --', 'value': 'SKIP'}] + \
                      [{'label': col, 'value': col} for col in all_cols]
             
-            icon = '🎯' if is_target else '📊'
+            icon = 'Target' if is_target else 'Data'
             bg_color = '#fff8e1' if is_target else '#f0f8ff'
             border_color = '#ffa000' if is_target else '#0066cc'
             
@@ -2144,7 +2144,7 @@ def confirm_columns(n_clicks, mapped_values, mapped_ids):
     
     if 'Disposition' not in column_mapping:
         return html.Div([
-            html.H5("⚠ Target Column Eksik!", style={'color': '#FF0000'}),
+            html.H5("WARNING Target Column Eksik!", style={'color': '#FF0000'}),
             html.P("'Disposition' (target) kolonunu eşleştirmelisiniz!", style={'color': '#666666'}),
             html.P("Bu kolon tahmin edilecek değer (Confirmed/Candidate/False Positive).", style={'color': '#666666'})
         ], style={'background-color': '#ffe6e6', 'border': '3px solid #FF0000', 'border-radius': '10px', 'padding': '20px'})
@@ -2152,7 +2152,7 @@ def confirm_columns(n_clicks, mapped_values, mapped_ids):
     feature_count = len(column_mapping) - 1
     if feature_count < 2:
         return html.Div([
-            html.H5("⚠ Yetersiz Feature!", style={'color': '#FF9800'}),
+            html.H5("WARNING Yetersiz Feature!", style={'color': '#FF9800'}),
             html.P(f"En az 2 feature eşleştirmelisiniz. Şu anda: {feature_count}", style={'color': '#666666'}),
             html.P("Orbital Period, Transit Depth, Planet Radius gibi fiziksel parametreleri eşleştirin.", style={'color': '#666666'})
         ], style={'background-color': '#fff3cd', 'border': '3px solid #FF9800', 'border-radius': '10px', 'padding': '20px'})
@@ -2172,7 +2172,7 @@ def confirm_columns(n_clicks, mapped_values, mapped_ids):
         
         if len(df_clean) == 0:
             return html.Div([
-                html.P("⚠ No valid data after removing missing values", style={'color': '#666666'})
+                html.P("WARNING No valid data after removing missing values", style={'color': '#666666'})
             ], style={'background-color': '#ffffff', 'border': '2px solid #000000', 'border-radius': '10px', 'padding': '20px'})
         
         disposition_map = {
@@ -2348,14 +2348,14 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             ], style={'background-color': '#ffffff', 'border': '2px solid #000000', 'border-radius': '10px', 'padding': '20px'}), 
             html.Div("No data available.", style={'color': '#666666'}))
         
-        add_log("📁 Loading dataset...")
+        add_log("Loading dataset...")
         df = pd.read_csv('uploaded_data.csv')
-        add_log(f"   ✅ Dataset loaded: {df.shape[0]} rows, {df.shape[1]} columns")
+        add_log(f"   Dataset loaded: {df.shape[0]} rows, {df.shape[1]} columns")
         
         # Ana model gibi: gereksiz optimizer import YOK!
         
         target_col = 'Disposition'
-        add_log(f"🎯 Target column: {target_col}")
+        add_log(f"Target column: {target_col}")
         
         # SADECE 7 CORE FEATURE KULLAN - diğer kolonları filtrele!
         core_features = [
@@ -2377,22 +2377,22 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             # En fazla 7 feature kullan
             feature_cols = feature_cols[:7]
         
-        add_log(f"📊 Feature selection:")
-        add_log(f"   • Total columns: {len(df.columns)}")
-        add_log(f"   • Selected features: {len(feature_cols)}")
-        add_log(f"   • Features: {', '.join(feature_cols[:5])}{'...' if len(feature_cols) > 5 else ''}")
+        add_log(f"Feature selection:")
+        add_log(f"   - Total columns: {len(df.columns)}")
+        add_log(f"   - Selected features: {len(feature_cols)}")
+        add_log(f"   - Features: {', '.join(feature_cols[:5])}{'...' if len(feature_cols) > 5 else ''}")
         
         # Validation: Sadece 7 core feature kullanıldığından emin ol
         if len(feature_cols) > 7:
-            add_log(f"⚠️ WARNING: {len(feature_cols)} features selected, but should be max 7!")
+            add_log(f"WARNING: {len(feature_cols)} features selected, but should be max 7!")
             add_log(f"   This may cause overfitting with large datasets.")
         elif len(feature_cols) < 3:
-            add_log(f"⚠️ WARNING: Only {len(feature_cols)} features selected. This may be too few.")
+            add_log(f"WARNING: Only {len(feature_cols)} features selected. This may be too few.")
         else:
-            add_log(f"✅ Good: {len(feature_cols)} features selected (optimal range: 3-7)")
+            add_log(f"Good: {len(feature_cols)} features selected (optimal range: 3-7)")
         
         if len(feature_cols) == 0:
-            add_log("❌ ERROR: No valid features found!")
+            add_log("ERROR: No valid features found!")
             add_log("   All columns were filtered as target or ID columns.")
             return (html.Div([
                 html.H5("Error: No Valid Features", style={'color': '#000000'}),
@@ -2400,31 +2400,31 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             ], style={'background-color': '#ffffff', 'border': '2px solid #FF0000', 'border-radius': '10px', 'padding': '20px'}), 
             html.Div("No features.", style={'color': '#666666'}))
         
-        add_log("🔄 Preparing data for training...")
+        add_log("Preparing data for training...")
         
         # Sayı formatı hatası düzelt: virgül ve binlik ayırıcıları temizle
-        add_log("🧹 Cleaning numeric data (removing commas, etc.)...")
+        add_log("Cleaning numeric data (removing commas, etc.)...")
         for col in feature_cols:
             if df[col].dtype == 'object':
                 # Virgül ve binlik ayırıcıları temizle
                 df[col] = df[col].str.replace(',', '').astype(float)
-                add_log(f"   ✅ Cleaned column '{col}' (removed commas)")
+                add_log(f"   Cleaned column '{col}' (removed commas)")
         
         X = df[feature_cols].values
         y_raw = df[target_col].values
-        add_log(f"   ✅ Data prepared: X={X.shape}, y={y_raw.shape}")
+        add_log(f"   Data prepared: X={X.shape}, y={y_raw.shape}")
         
-        add_log("🔧 Applying data preprocessing...")
+        add_log("Applying data preprocessing...")
         scaler = StandardScaler()
         X_processed = scaler.fit_transform(X)
-        add_log("   ✅ Data scaled and normalized")
+        add_log("   Data scaled and normalized")
         
         import joblib
         joblib.dump(scaler, 'artifacts/user_data_scaler.joblib')
         joblib.dump(feature_cols, 'artifacts/user_data_features.joblib')
-        add_log("   ✅ Preprocessing artifacts saved")
+        add_log("   Preprocessing artifacts saved")
         
-        add_log("🎯 Encoding target variables...")
+        add_log("Encoding target variables...")
         # FIXED: More conservative binary encoding - only clear cases
         def encode_binary(val):
             val_str = str(val).lower().strip()
@@ -2445,14 +2445,14 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             return 0
         y_binary = np.array([encode_binary(v) for v in y_raw])
         
-        add_log(f"🔍 Binary Class Distribution:")
-        add_log(f"   • Class 0 (Not Confirmed Planet): {np.sum(y_binary == 0)} samples")
-        add_log(f"   • Class 1 (Confirmed Planet): {np.sum(y_binary == 1)} samples")
-        add_log(f"🔍 Original Labels: {np.unique(y_raw, return_counts=True)}")
+        add_log(f"Binary Class Distribution:")
+        add_log(f"   - Class 0 (Not Confirmed Planet): {np.sum(y_binary == 0)} samples")
+        add_log(f"   - Class 1 (Confirmed Planet): {np.sum(y_binary == 1)} samples")
+        add_log(f"Original Labels: {np.unique(y_raw, return_counts=True)}")
         
         le_multi = LabelEncoder()
         y_multiclass = le_multi.fit_transform(y_raw)
-        add_log("   ✅ Target variables encoded")
+        add_log("   Target variables encoded")
         
         unique_binary = np.unique(y_binary)
         unique_multi = np.unique(y_multiclass)
@@ -2480,7 +2480,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
         training_results = []
         
         if 'binary' in models_to_train:
-            add_log("🤖 Starting ADVANCED Binary Classification Training...")
+            add_log("Starting ADVANCED Binary Classification Training...")
             from sklearn.model_selection import train_test_split
             from sklearn.metrics import accuracy_score, roc_auc_score, classification_report, confusion_matrix
             from collections import Counter
@@ -2488,17 +2488,17 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             from advanced_binary_optimization import AdvancedBinaryOptimizer
             
             class_dist = Counter(y_binary)
-            add_log(f"📊 Binary class distribution: {dict(class_dist)}")
+            add_log(f"Binary class distribution: {dict(class_dist)}")
             
             # FIXED: Simplified approach to prevent overfitting
-            add_log("🚀 Using SIMPLIFIED Binary Training (prevents overfitting)...")
+            add_log("Using SIMPLIFIED Binary Training (prevents overfitting)...")
             
             # Use ONLY original features - no complex feature engineering
-            add_log("🔧 Using original features only (no complex engineering)...")
+            add_log("Using original features only (no complex engineering)...")
             X_df = pd.DataFrame(X_processed, columns=feature_cols)
             X_final = X_df  # No feature engineering
             
-            add_log(f"   ✅ Using {X_final.shape[1]} original features (no overfitting)")
+            add_log(f"   Using {X_final.shape[1]} original features (no overfitting)")
             
             # Simple balancing only if needed
             from collections import Counter
@@ -2506,16 +2506,16 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             imbalance_ratio = max(class_dist.values()) / min(class_dist.values())
             
             if imbalance_ratio > 3.0:  # Only balance if severely imbalanced
-                add_log("⚖️ Applying simple SMOTE balancing...")
+                add_log("Applying simple SMOTE balancing...")
                 from imblearn.over_sampling import SMOTE
                 smote = SMOTE(random_state=42, k_neighbors=min(3, min(class_dist.values())-1))
                 X_balanced, y_balanced = smote.fit_resample(X_final, y_binary)
-                add_log(f"   ✅ Data balanced: {X_balanced.shape[0]} samples")
+                add_log(f"   Data balanced: {X_balanced.shape[0]} samples")
             else:
-                add_log(f"   ✅ No balancing needed (ratio: {imbalance_ratio:.2f}:1)")
+                add_log(f"   No balancing needed (ratio: {imbalance_ratio:.2f}:1)")
                 X_balanced, y_balanced = X_final, y_binary
             
-            add_log("📊 Splitting data for training (Train/Val/Calibration/Test)...")
+            add_log("Splitting data for training (Train/Val/Calibration/Test)...")
             # Advanced split: Train/Val/Calibration/Test
             X_temp, X_test, y_temp, y_test = train_test_split(
                 X_balanced, y_balanced, test_size=0.2, random_state=42,
@@ -2531,11 +2531,11 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 X_train_full, y_train_full, test_size=0.15, random_state=42,
                 stratify=y_train_full if len(np.unique(y_train_full)) > 1 else None
             )
-            add_log(f"   ✅ Data split: Train={X_train.shape[0]}, Val={X_val.shape[0]}, Cal={X_cal.shape[0]}, Test={X_test.shape[0]}")
+            add_log(f"   Data split: Train={X_train.shape[0]}, Val={X_val.shape[0]}, Cal={X_cal.shape[0]}, Test={X_test.shape[0]}")
             
-            add_log(f"🎯 Using SIMPLIFIED binary training with {X_final.shape[1]} features")
+            add_log(f"Using SIMPLIFIED binary training with {X_final.shape[1]} features")
             
-            add_log("🤖 Training simple CatBoost model...")
+            add_log("Training simple CatBoost model...")
             # FIXED: CatBoost parameters compatible with Bayesian bootstrap
             binary_model_new = CatBoostClassifier(
                 iterations=1000,  # Reduced from 3000
@@ -2565,29 +2565,29 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 early_stopping_rounds=50,
                 verbose=False
             )
-            add_log("   ✅ Simple model trained successfully")
+            add_log("   Simple model trained successfully")
             
-            add_log("📊 Evaluating model performance...")
+            add_log("Evaluating model performance...")
             y_pred = binary_model_new.predict(X_test)
             y_proba = binary_model_new.predict_proba(X_test)
             
             accuracy = accuracy_score(y_test, y_pred)
             auc = roc_auc_score(y_test, y_proba[:, 1] if len(y_proba.shape) > 1 else y_proba)
-            add_log(f"   ✅ Binary Model Performance:")
-            add_log(f"      • Accuracy: {accuracy:.4f}")
-            add_log(f"      • AUC: {auc:.4f}")
+            add_log(f"   Binary Model Performance:")
+            add_log(f"      - Accuracy: {accuracy:.4f}")
+            add_log(f"      - AUC: {auc:.4f}")
             
             report = classification_report(y_test, y_pred, output_dict=True)
             cm = confusion_matrix(y_test, y_pred)
             
-            add_log("💾 Saving simplified binary model...")
+            add_log("Saving simplified binary model...")
             # Save simplified model
             joblib.dump(binary_model_new, 'models/catboost_toi_binary_new.pkl')
             joblib.dump(feature_cols, 'artifacts/user_data_binary_features.joblib')  # Save original features
-            add_log(f"   ✅ Simplified binary model saved successfully ({len(feature_cols)} features)")
+            add_log(f"   Simplified binary model saved successfully ({len(feature_cols)} features)")
             
             training_results.append(html.Div([
-                html.H5("✅ Binary Model Trained Successfully", style={
+                html.H5("Binary Model Trained Successfully", style={
                     'color': '#00ff88',
                     'font-weight': '500',
                     'font-size': '1.2rem',
@@ -2595,7 +2595,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 }),
                 
                 html.Div([
-                    html.H6("📊 Original Class Distribution:", style={'color': '#cccccc', 'margin-bottom': '10px'}),
+                    html.H6("Original Class Distribution:", style={'color': '#cccccc', 'margin-bottom': '10px'}),
                     html.P(f"Class 0 (False Positive): {class_dist.get(0, 0)} samples", 
                            style={'color': '#ffffff', 'margin': '5px 0'}),
                     html.P(f"Class 1 (Planet): {class_dist.get(1, 0)} samples", 
@@ -2604,14 +2604,14 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                            style={'color': '#ff8800', 'font-weight': '500', 'margin': '5px 0'}),
                 ], style={'margin-bottom': '20px', 'padding': '15px', 'background': '#0a0a0a', 'border': '1px solid #1a1a1a'}),
                 
-                html.P(f"🔧 Strategy: Simplified CatBoost (prevents overfitting)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"🔧 Features: {len(feature_cols)} original features (no complex engineering)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"📦 Training: {len(X_train)} | Val: {len(X_val)} | Cal: {len(X_cal)} | Test: {len(X_test)}", style={
+                html.P(f"Strategy: Simplified CatBoost (prevents overfitting)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"Features: {len(feature_cols)} original features (no complex engineering)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"Training: {len(X_train)} | Val: {len(X_val)} | Cal: {len(X_cal)} | Test: {len(X_test)}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
                 }),
-                html.P(f"🏆 Best iteration: {binary_model_new.get_best_iteration() if hasattr(binary_model_new, 'get_best_iteration') else 'N/A'}", style={
+                html.P(f"Best iteration: {binary_model_new.get_best_iteration() if hasattr(binary_model_new, 'get_best_iteration') else 'N/A'}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
@@ -2619,7 +2619,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 
                 html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
                 
-                html.H6("📈 Performance Metrics:", style={'color': '#ffffff', 'margin-bottom': '10px'}),
+                html.H6("Performance Metrics:", style={'color': '#ffffff', 'margin-bottom': '10px'}),
                 html.P(f"Accuracy: {accuracy:.4f}", style={
                     'color': '#ffffff', 
                     'font-weight': '500',
@@ -2647,7 +2647,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 
                 html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
                 
-                html.H6("🎯 Confusion Matrix:", style={'color': '#ffffff', 'margin-bottom': '10px'}),
+                html.H6("Confusion Matrix:", style={'color': '#ffffff', 'margin-bottom': '10px'}),
                 html.P(f"True Negatives: {cm[0][0]}", style={'color': '#cccccc', 'margin': '5px 0', 'padding-left': '10px'}),
                 html.P(f"False Positives: {cm[0][1]}", style={'color': '#cccccc', 'margin': '5px 0', 'padding-left': '10px'}),
                 html.P(f"False Negatives: {cm[1][0]}", style={'color': '#cccccc', 'margin': '5px 0', 'padding-left': '10px'}),
@@ -2655,7 +2655,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 
                 html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
                 
-                html.P(f"💾 Saved: models/catboost_toi_binary_new.pkl (Calibrated)", style={
+                html.P(f"Saved: models/catboost_toi_binary_new.pkl (Calibrated)", style={
                     'color': '#888888', 
                     'font-size': '0.8rem',
                     'margin-bottom': '0'
@@ -2668,48 +2668,48 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             }))
         
         if 'multiclass' in models_to_train:
-            add_log("🤖 Starting ADVANCED Multiclass Classification Training...")
+            add_log("Starting ADVANCED Multiclass Classification Training...")
             from collections import Counter
             from catboost import CatBoostClassifier
             from advanced_multiclass_optimization import AdvancedMulticlassOptimizer
             
             class_dist_multi = Counter(y_multiclass)
-            add_log(f"📊 Multiclass distribution: {dict(class_dist_multi)}")
+            add_log(f"Multiclass distribution: {dict(class_dist_multi)}")
             
             class_names = le_multi.classes_
             
             max_samples = max(class_dist_multi.values())
             min_samples = min(class_dist_multi.values())
             imbalance_ratio = max_samples / min_samples if min_samples > 0 else float('inf')
-            add_log(f"⚠️ MULTICLASS IMBALANCE RATIO: {imbalance_ratio:.2f}:1")
-            add_log(f"📊 Class breakdown:")
+            add_log(f"MULTICLASS IMBALANCE RATIO: {imbalance_ratio:.2f}:1")
+            add_log(f"Class breakdown:")
             for i, name in enumerate(class_names):
                 count = class_dist_multi.get(i, 0)
                 pct = (count / sum(class_dist_multi.values())) * 100
-                add_log(f"   • {name}: {count} samples ({pct:.1f}%)")
+                add_log(f"   - {name}: {count} samples ({pct:.1f}%)")
             
             # FIXED: Simplified multiclass approach
-            add_log("🚀 Using SIMPLIFIED Multiclass Training (prevents overfitting)...")
+            add_log("Using SIMPLIFIED Multiclass Training (prevents overfitting)...")
             
             # Use ONLY original features - no complex feature engineering
-            add_log("🔧 Using original features only (no complex engineering)...")
+            add_log("Using original features only (no complex engineering)...")
             X_df = pd.DataFrame(X_processed, columns=feature_cols)
             X_final = X_df  # No feature engineering
             
-            add_log(f"   ✅ Using {X_final.shape[1]} original features (no overfitting)")
+            add_log(f"   Using {X_final.shape[1]} original features (no overfitting)")
             
             # Simple balancing only if needed
             class_dist_multi = Counter(y_multiclass)
             imbalance_ratio = max(class_dist_multi.values()) / min(class_dist_multi.values())
             
             if imbalance_ratio > 3.0:  # Only balance if severely imbalanced
-                add_log("⚖️ Applying simple SMOTE balancing...")
+                add_log("Applying simple SMOTE balancing...")
                 from imblearn.over_sampling import SMOTE
                 smote = SMOTE(random_state=42, k_neighbors=min(3, min(class_dist_multi.values())-1))
                 X_balanced, y_balanced = smote.fit_resample(X_final, y_multiclass)
-                add_log(f"   ✅ Data balanced: {X_balanced.shape[0]} samples")
+                add_log(f"   Data balanced: {X_balanced.shape[0]} samples")
             else:
-                add_log(f"   ✅ No balancing needed (ratio: {imbalance_ratio:.2f}:1)")
+                add_log(f"   No balancing needed (ratio: {imbalance_ratio:.2f}:1)")
                 X_balanced, y_balanced = X_final, y_multiclass
             
             # Train/test split (advanced - Binary ile aynı)
@@ -2718,10 +2718,10 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 X_balanced, y_balanced, test_size=0.2, random_state=42,
                 stratify=y_balanced if len(np.unique(y_balanced)) > 1 else None
             )
-            add_log(f"   ✅ Data split: Train={X_train.shape[0]}, Test={X_test.shape[0]}")
+            add_log(f"   Data split: Train={X_train.shape[0]}, Test={X_test.shape[0]}")
             
             # FIXED: CatBoost parameters compatible with Bayesian bootstrap
-            add_log("🤖 Training simple CatBoost multiclass model...")
+            add_log("Training simple CatBoost multiclass model...")
             multiclass_model_new = CatBoostClassifier(
                 iterations=1000,  # Reduced from 3000
                 learning_rate=0.1,  # Increased from 0.03
@@ -2744,25 +2744,25 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 early_stopping_rounds=50,
                 verbose=False
             )
-            add_log("   ✅ Simple multiclass model trained successfully")
+            add_log("   Simple multiclass model trained successfully")
             
             # Model değerlendirme
             from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
             y_pred = multiclass_model_new.predict(X_test)
             accuracy = accuracy_score(y_test_multi, y_pred)
-            add_log(f"   ✅ Multiclass Model Performance:")
-            add_log(f"      • Accuracy: {accuracy:.4f}")
+            add_log(f"   Multiclass Model Performance:")
+            add_log(f"      - Accuracy: {accuracy:.4f}")
             
             report_multi = classification_report(y_test_multi, y_pred, output_dict=True, target_names=[str(c) for c in class_names])
             cm_multi = confusion_matrix(y_test_multi, y_pred)
             
-            add_log("💾 Saving simplified multiclass model...")
+            add_log("Saving simplified multiclass model...")
             # Save simplified model
             joblib.dump(multiclass_model_new, 'models/catboost_toi_multiclass_new.pkl')
             joblib.dump(feature_cols, 'artifacts/user_data_multiclass_features.joblib')  # Save original features
             joblib.dump(le_multi, 'artifacts/user_data_multiclass_label_encoder.joblib')
-            add_log(f"   ✅ Simplified multiclass model saved successfully ({len(feature_cols)} features)")
-            add_log(f"   ✅ Label encoder saved (mapping: {dict(enumerate(le_multi.classes_))})")
+            add_log(f"   Simplified multiclass model saved successfully ({len(feature_cols)} features)")
+            add_log(f"   Label encoder saved (mapping: {dict(enumerate(le_multi.classes_))})")
             
             class_metrics = []
             for i, class_name in enumerate(class_names):
@@ -2783,7 +2783,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                     )
             
             training_results.append(html.Div([
-                html.H5("✅ Multiclass Model Trained Successfully", style={
+                html.H5("Multiclass Model Trained Successfully", style={
                     'color': '#00ff88',
                     'font-weight': '500',
                     'font-size': '1.2rem',
@@ -2791,44 +2791,44 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 }),
                 
                 html.Div([
-                    html.H6("📊 Original Class Distribution:", style={'color': '#cccccc', 'margin-bottom': '10px'}),
+                    html.H6("Original Class Distribution:", style={'color': '#cccccc', 'margin-bottom': '10px'}),
                     *[html.P(f"{class_names[i]}: {class_dist_multi.get(i, 0)} samples ({(class_dist_multi.get(i, 0) / sum(class_dist_multi.values())) * 100:.1f}%)", 
                             style={'color': '#ffffff', 'margin': '5px 0'}) 
                       for i in sorted(class_dist_multi.keys())],
-                    html.P(f"⚠️ Imbalance Ratio: {max_samples / min_samples:.2f}:1", 
+                    html.P(f"Imbalance Ratio: {max_samples / min_samples:.2f}:1", 
                            style={'color': '#ff8800', 'font-weight': '500', 'margin-top': '10px'}),
                 ], style={'margin-bottom': '20px', 'padding': '15px', 'background': '#0a0a0a', 'border': '1px solid #1a1a1a'}),
                 
-                html.P(f"🔧 Strategy: Simplified CatBoost (prevents overfitting)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"🔧 Features: {len(feature_cols)} original features (no complex engineering)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"📦 Training samples: {len(X_train)}", style={
+                html.P(f"Strategy: Simplified CatBoost (prevents overfitting)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"Features: {len(feature_cols)} original features (no complex engineering)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"Training samples: {len(X_train)}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
                 }),
-                html.P(f"📦 Test samples: {len(X_test)}", style={
+                html.P(f"Test samples: {len(X_test)}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
                 }),
-                html.P(f"🏆 Best iteration: {multiclass_model_new.get_best_iteration() if hasattr(multiclass_model_new, 'get_best_iteration') else 'N/A'}", style={
+                html.P(f"Best iteration: {multiclass_model_new.get_best_iteration() if hasattr(multiclass_model_new, 'get_best_iteration') else 'N/A'}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
                 }),
-                html.P(f"📊 Overall Accuracy: {accuracy:.4f}", style={
+                html.P(f"Overall Accuracy: {accuracy:.4f}", style={
                     'color': '#00ff88', 
                     'font-weight': '500',
                     'font-size': '1.1rem',
                     'margin-bottom': '15px'
                 }),
                 
-                html.H6("📈 Per-Class Performance:", style={'color': '#ffffff', 'margin-bottom': '15px'}),
+                html.H6("Per-Class Performance:", style={'color': '#ffffff', 'margin-bottom': '15px'}),
                 *class_metrics,
                 
                 html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
                 
-                html.P(f"💾 Saved: models/catboost_toi_multiclass_new.pkl (Simple)", style={
+                html.P(f"Saved: models/catboost_toi_multiclass_new.pkl (Simple)", style={
                     'color': '#888888', 
                     'font-size': '0.8rem',
                     'margin-bottom': '0'
@@ -2879,23 +2879,23 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
         })
         
         progress = html.Div([
-            html.H5("🎉 Training Completed Successfully!", style={
+            html.H5("Training Completed Successfully!", style={
                 'color': '#00ff88',
                 'font-weight': '500',
                 'font-size': '1.2rem',
                 'margin-bottom': '15px'
             }),
-            html.P(f"✅ Trained {len(models_to_train)} model(s) with {len(df):,} samples", style={
+            html.P(f"Trained {len(models_to_train)} model(s) with {len(df):,} samples", style={
                 'color': '#cccccc',
                 'font-size': '0.9rem',
                 'margin-bottom': '8px'
             }),
-            html.P(f"⚙️ Iterations: {iterations} | Learning Rate: {learning_rate} | Depth: {depth}", style={
+            html.P(f"Iterations: {iterations} | Learning Rate: {learning_rate} | Depth: {depth}", style={
                 'color': '#cccccc',
                 'font-size': '0.9rem',
                 'margin-bottom': '8px'
             }),
-            html.P(f"🔧 Balance Strategy: CatBoost Auto-Balanced", style={
+            html.P(f"Balance Strategy: CatBoost Auto-Balanced", style={
                 'color': '#00ff88',
                 'font-size': '0.9rem',
                 'margin-bottom': '15px'
@@ -2922,10 +2922,10 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             'padding': '30px'
         })
         
-        add_log("🎉 Training completed successfully!")
+        add_log("Training completed successfully!")
         add_log("=" * 50)
-        add_log("✅ All models trained and saved!")
-        add_log("✅ Ready for predictions!")
+        add_log("All models trained and saved!")
+        add_log("Ready for predictions!")
         
         return output, progress
         
