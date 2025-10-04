@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Exoplanet Detection</title>
+    <link rel="stylesheet" href="/landingpage/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="logo">CELESTAI.EARTH</div>
+        <div class="content">
+            <div class="text-section">
+                <div class="main-title">
+                    <div class="line1">AI-POWERED</div>
+                    <div class="line2">EXOPLANET DETECTION</div>
+                </div>
+                <p class="subtitle">A fast, accurate Exoplanet Detection Model.</p>
+                <a class="cta-button" href="/app/" id="cta-button">
+                    <span id="cta-text">Try Now! →</span>
+                    <div class="loading-spinner" id="cta-spinner" style="display: none;"></div>
+                </a>
+            </div>
+            <div class="video-section">
+                <video autoplay muted loop class="background-video">
+                    <source src="/landingpage/m2-res_810p.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Add loading animation to CTA button
+        document.getElementById('cta-button').addEventListener('click', function(e) {
+            const button = this;
+            const text = document.getElementById('cta-text');
+            const spinner = document.getElementById('cta-spinner');
+            
+            // Show loading state
+            text.style.display = 'none';
+            spinner.style.display = 'inline-block';
+            button.style.pointerEvents = 'none';
+            
+            // Add loading class for styling
+            button.classList.add('btn-loading');
+        });
+        
+        // Add loading animation to page load
+        window.addEventListener('load', function() {
+            // Add a subtle loading animation to the main title
+            const title = document.querySelector('.main-title');
+            title.style.animation = 'fadeInUp 1s ease-out';
+        });
+        
+        // Add CSS animation for title
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
