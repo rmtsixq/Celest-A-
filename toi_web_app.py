@@ -3438,9 +3438,15 @@ def toggle_hyperparameter_section(n_clicks, is_open):
                 ], style={'display': 'inline-block'}),
             ], style={'margin-bottom': '20px'}),
             
-            html.Button("Train Custom Model", id='train-custom-model-btn', n_clicks=0,
-                       style={'padding': '10px 30px', 'background': '#00ff88', 'color': '#000000', 'border': 'none', 'cursor': 'pointer'}),
-            html.Div(id='custom-model-status', style={'margin-top': '10px', 'color': '#cccccc'})
+            html.Div([
+                html.Button([
+                    html.Span("Train Custom Model", id='train-btn-text'),
+                    html.Div(className="loading-spinner", id='train-btn-spinner', style={'display': 'none'})
+                ], id='train-custom-model-btn', n_clicks=0,
+                           style={'padding': '10px 30px', 'background': '#00ff88', 'color': '#000000', 'border': 'none', 'cursor': 'pointer', 'display': 'flex', 'align-items': 'center', 'justify-content': 'center', 'margin': '0 auto'})
+            ], style={'display': 'flex', 'justify-content': 'center', 'margin': '20px 0'}),
+            html.Div(id='custom-model-status', style={'margin-top': '10px', 'color': '#cccccc'}),
+            dcc.Store(id='training-loading-state', data=False)
         ], style={'background': '#0a0a0a', 'padding': '20px', 'border': '1px solid #1a1a1a', 'border-radius': '0'}), {'display': 'block'}, True, {
             'padding': '10px 30px',
             'background': '#00ff88',
@@ -3464,14 +3470,31 @@ def toggle_hyperparameter_section(n_clicks, is_open):
     }
 
 @app.callback(
-    Output('custom-model-status', 'children'),
+    [Output('train-btn-text', 'children'),
+     Output('train-btn-spinner', 'style'),
+     Output('train-custom-model-btn', 'disabled'),
+     Output('training-loading-state', 'data')],
     Input('train-custom-model-btn', 'n_clicks'),
     [State('custom-iterations', 'value'),
      State('custom-learning-rate', 'value'),
      State('custom-depth', 'value')]
 )
-def train_custom_model(n_clicks, iterations, learning_rate, depth):
+def handle_training_button_state(n_clicks, iterations, learning_rate, depth):
     if n_clicks == 0:
+        return "Train Custom Model", {'display': 'none'}, False, False
+    
+    # Show loading state
+    return "Training...", {'display': 'inline-block'}, True, True
+
+@app.callback(
+    Output('custom-model-status', 'children'),
+    Input('training-loading-state', 'data'),
+    [State('custom-iterations', 'value'),
+     State('custom-learning-rate', 'value'),
+     State('custom-depth', 'value')]
+)
+def train_custom_model(is_loading, iterations, learning_rate, depth):
+    if not is_loading:
         return ""
     
     try:
@@ -3533,11 +3556,29 @@ def train_custom_model(n_clicks, iterations, learning_rate, depth):
             html.P("✅ Custom Model Trained Successfully!", style={'color': '#00ff88', 'margin-bottom': '5px'}),
             html.P(f"Binary Accuracy: {bin_acc:.4f}", style={'color': '#cccccc', 'font-size': '0.9rem'}),
             html.P(f"Multiclass Accuracy: {multi_acc:.4f}", style={'color': '#cccccc', 'font-size': '0.9rem'}),
-            html.P(f"Parameters: iter={iterations}, lr={learning_rate}, depth={depth}", style={'color': '#888888', 'font-size': '0.8rem'})
+            html.P(f"Parameters: iter={iterations}, lr={learning_rate}, depth={depth}", style={'color': '#888888', 'font-size': '0.8rem'}),
+            html.Button("Reset", id='reset-training-btn', n_clicks=0, style={'margin-top': '10px', 'padding': '5px 15px', 'background': '#333333', 'color': '#ffffff', 'border': 'none', 'cursor': 'pointer'})
         ])
         
     except Exception as e:
-        return html.P(f"❌ Training Error: {str(e)}", style={'color': '#ff6b6b'})
+        return html.Div([
+            html.P(f"❌ Training Error: {str(e)}", style={'color': '#ff6b6b'}),
+            html.Button("Reset", id='reset-training-btn', n_clicks=0, style={'margin-top': '10px', 'padding': '5px 15px', 'background': '#333333', 'color': '#ffffff', 'border': 'none', 'cursor': 'pointer'})
+        ])
+
+@app.callback(
+    [Output('train-btn-text', 'children', allow_duplicate=True),
+     Output('train-btn-spinner', 'style', allow_duplicate=True),
+     Output('train-custom-model-btn', 'disabled', allow_duplicate=True),
+     Output('training-loading-state', 'data', allow_duplicate=True),
+     Output('custom-model-status', 'children', allow_duplicate=True)],
+    Input('reset-training-btn', 'n_clicks'),
+    prevent_initial_call=True
+)
+def reset_training_state(n_clicks):
+    if n_clicks > 0:
+        return "Train Custom Model", {'display': 'none'}, False, False, ""
+    return dash.no_update, dash.no_update, dash.no_update, dash.no_update, dash.no_update
 
 @app.callback(
     Output('prediction-results', 'children'),
