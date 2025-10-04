@@ -434,6 +434,17 @@ def render_overview_tab():
         ], className="row mb-5"),
         
         html.Div([
+            html.P("Note: Original dataset contains over 16,000 objects, but we've filtered it to prevent class imbalance in our models.", style={
+                'color': '#888888', 
+                'font-size': '0.7rem', 
+                'font-style': 'italic',
+                'text-align': 'center',
+                'margin': '20px 0 40px 0',
+                'line-height': '1.3'
+            })
+        ]),
+        
+        html.Div([
             html.Div([
                 html.Div([
                     html.H4("Data Distribution", style={
@@ -4487,7 +4498,7 @@ if __name__ == '__main__':
     print(f"Landing page: http://localhost:{port}")
     print(f"Dashboard app: http://localhost:{port}/app/")
     print("Press Ctrl+C to stop the server")
-    app.run(debug=True, host='0.0.0.0', port=port, use_reloader=False)
+    app.run(debug=False, host='0.0.0.0', port=port, use_reloader=False)
 
 # Duplicate main block removed; startup handled above
 
