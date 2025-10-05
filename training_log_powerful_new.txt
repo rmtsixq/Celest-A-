@@ -1,0 +1,127 @@
+==================================================
+CatBoost TOI Classification Model
+==================================================
+Loaded data: 16581 samples, 7 features
+
+==============================
+BINARY CLASSIFICATION
+==============================
+Performing 5-fold cross-validation...
+CV Scores: [0.88404894 0.89388375 0.89866056 0.88182865 0.87943831]
+Mean CV Score: 0.8876 ± 0.0074
+Training with validation set for early stopping...
+Train size: 11274, Val size: 1990, Test size: 3317
+Training CatBoost model (binary)...
+Training set shape: (11274, 7)
+Class distribution: {1: 7170, 0: 4104}
+Adjusted scale_pos_weight to: 0.572
+0:	test: 0.8122829	best: 0.8122829 (0)	total: 57.6ms	remaining: 2m 52s
+100:	test: 0.8829087	best: 0.8830396 (86)	total: 5.56s	remaining: 2m 39s
+200:	test: 0.8847809	best: 0.8849074 (183)	total: 11.1s	remaining: 2m 35s
+300:	test: 0.8851267	best: 0.8853722 (258)	total: 18.6s	remaining: 2m 46s
+Stopped by overfitting detector  (100 iterations wait)
+
+bestTest = 0.8853722081
+bestIteration = 258
+
+Shrink model to first 259 iterations.
+Training completed!
+Best iteration: 258
+
+Model Evaluation (binary):
+AUC: 0.9497
+accuracy: 0.8860
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.84      0.84      0.84      4828
+           1       0.91      0.91      0.91      8436
+
+    accuracy                           0.89     13264
+   macro avg       0.88      0.88      0.88     13264
+weighted avg       0.89      0.89      0.89     13264
+
+
+Model Evaluation (binary):
+AUC: 0.8922
+accuracy: 0.8291
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.77      0.76      0.76      1207
+           1       0.86      0.87      0.87      2110
+
+    accuracy                           0.83      3317
+   macro avg       0.82      0.81      0.82      3317
+weighted avg       0.83      0.83      0.83      3317
+
+
+==============================
+MULTICLASS CLASSIFICATION
+==============================
+Performing 5-fold cross-validation...
+CV Scores: [0.70750094 0.70373162 0.69958538 0.70260083 0.70550528]
+Mean CV Score: 0.7038 ± 0.0027
+Training with validation set for early stopping...
+Train size: 11274, Val size: 1990, Test size: 3317
+Training CatBoost model (multiclass)...
+Training set shape: (11274, 7)
+Class distribution: {2: 4839, 1: 4104, 0: 2331}
+Using class weights: {0: np.float64(1.6121836121836122), 1: np.float64(0.915692007797271), 2: np.float64(0.7766067369291176)}
+0:	learn: 1.0825239	test: 1.0830820	best: 1.0830820 (0)	total: 70ms	remaining: 3m 29s
+100:	learn: 0.6836277	test: 0.7283953	best: 0.7283953 (100)	total: 6.81s	remaining: 3m 15s
+200:	learn: 0.6093078	test: 0.6930312	best: 0.6930312 (200)	total: 13.5s	remaining: 3m 8s
+300:	learn: 0.5636825	test: 0.6825113	best: 0.6824614 (299)	total: 20.3s	remaining: 3m 2s
+400:	learn: 0.5256973	test: 0.6766348	best: 0.6765322 (397)	total: 27.1s	remaining: 2m 55s
+500:	learn: 0.4975400	test: 0.6742023	best: 0.6741680 (494)	total: 33.8s	remaining: 2m 48s
+600:	learn: 0.4706451	test: 0.6736904	best: 0.6732555 (569)	total: 40.4s	remaining: 2m 41s
+700:	learn: 0.4438538	test: 0.6738508	best: 0.6732527 (640)	total: 47.1s	remaining: 2m 34s
+Stopped by overfitting detector  (100 iterations wait)
+
+bestTest = 0.6732527037
+bestIteration = 640
+
+Shrink model to first 641 iterations.
+Training completed!
+Best iteration: 640
+
+Model Evaluation (multiclass):
+accuracy: 0.7988
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.65      0.89      0.75      2743
+           1       0.88      0.82      0.85      4828
+           2       0.84      0.74      0.79      5693
+
+    accuracy                           0.80     13264
+   macro avg       0.79      0.82      0.79     13264
+weighted avg       0.81      0.80      0.80     13264
+
+
+Model Evaluation (multiclass):
+accuracy: 0.7070
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.58      0.81      0.67       686
+           1       0.79      0.73      0.76      1207
+           2       0.74      0.64      0.68      1424
+
+    accuracy                           0.71      3317
+   macro avg       0.70      0.73      0.70      3317
+weighted avg       0.72      0.71      0.71      3317
+
+Model saved to models/catboost_toi_binary.cbm
+Model saved to models/catboost_toi_multiclass.cbm
+
+==================================================
+TRAINING SUMMARY
+==================================================
+Binary Classification AUC: 0.8922
+Multiclass Classification Accuracy: 0.7070
+Models and predictions saved!

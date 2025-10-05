@@ -1,0 +1,111 @@
+==================================================
+CatBoost TOI Classification Model
+==================================================
+Loaded data: 16581 samples, 19 features
+
+==============================
+BINARY CLASSIFICATION
+==============================
+Performing 5-fold cross-validation...
+CV Scores: [0.88424539 0.89196922 0.90134029 0.87793699 0.87670544]
+Mean CV Score: 0.8864 ± 0.0092
+Training CatBoost model (binary)...
+Training set shape: (13264, 19)
+Class distribution: {1: 8436, 0: 4828}
+Adjusted scale_pos_weight to: 0.572
+0:	total: 9.44ms	remaining: 4.71s
+100:	total: 262ms	remaining: 1.04s
+200:	total: 576ms	remaining: 857ms
+300:	total: 886ms	remaining: 585ms
+400:	total: 1.13s	remaining: 279ms
+499:	total: 1.39s	remaining: 0us
+Training completed!
+Best iteration: None
+
+Model Evaluation (binary):
+AUC: 0.9867
+accuracy: 0.9441
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.92      0.93      0.92      4828
+           1       0.96      0.95      0.96      8436
+
+    accuracy                           0.94     13264
+   macro avg       0.94      0.94      0.94     13264
+weighted avg       0.94      0.94      0.94     13264
+
+
+Model Evaluation (binary):
+AUC: 0.8934
+accuracy: 0.8251
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.76      0.76      0.76      1207
+           1       0.86      0.86      0.86      2110
+
+    accuracy                           0.83      3317
+   macro avg       0.81      0.81      0.81      3317
+weighted avg       0.83      0.83      0.83      3317
+
+
+==============================
+MULTICLASS CLASSIFICATION
+==============================
+Performing 5-fold cross-validation...
+CV Scores: [0.71202412 0.69694685 0.70071617 0.70637015 0.70739065]
+Mean CV Score: 0.7047 ± 0.0053
+Training CatBoost model (multiclass)...
+Training set shape: (13264, 19)
+Class distribution: {2: 5693, 1: 4828, 0: 2743}
+Using class weights: {0: np.float64(1.611860493377081), 1: np.float64(0.9157691245512289), 2: np.float64(0.7766262661748345)}
+0:	learn: 1.0216088	total: 11.6ms	remaining: 5.8s
+100:	learn: 0.6254036	total: 375ms	remaining: 1.48s
+200:	learn: 0.5635965	total: 691ms	remaining: 1.03s
+300:	learn: 0.5182351	total: 1.03s	remaining: 679ms
+400:	learn: 0.4813133	total: 1.42s	remaining: 351ms
+499:	learn: 0.4501278	total: 1.78s	remaining: 0us
+Training completed!
+Best iteration: None
+
+Model Evaluation (multiclass):
+accuracy: 0.8142
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.67      0.90      0.77      2743
+           1       0.88      0.83      0.86      4828
+           2       0.85      0.76      0.80      5693
+
+    accuracy                           0.81     13264
+   macro avg       0.80      0.83      0.81     13264
+weighted avg       0.83      0.81      0.82     13264
+
+
+Model Evaluation (multiclass):
+accuracy: 0.7127
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.58      0.80      0.67       686
+           1       0.80      0.74      0.77      1207
+           2       0.74      0.65      0.69      1424
+
+    accuracy                           0.71      3317
+   macro avg       0.70      0.73      0.71      3317
+weighted avg       0.73      0.71      0.71      3317
+
+Model saved to models/catboost_toi_binary.cbm
+Model saved to models/catboost_toi_multiclass.cbm
+
+==================================================
+TRAINING SUMMARY
+==================================================
+Binary Classification AUC: 0.8934
+Multiclass Classification Accuracy: 0.7127
+Models and predictions saved!
