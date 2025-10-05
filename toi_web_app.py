@@ -655,7 +655,10 @@ def render_predictions_tab():
                                            'font-size': '1rem', 'transition': 'border-color 0.3s ease', 'background': '#0a0a0a', 'color': '#ffffff'})
                         ], style={'margin-bottom': '30px'}),
                         
-                        html.Button("Classify Exoplanet", id="classify-btn", 
+                        html.Button([
+                            html.Span("Classify Exoplanet", id="classify-btn-text"),
+                            html.Div(className="loading-spinner", id="classify-btn-spinner", style={'display': 'none'})
+                        ], id="classify-btn", 
                                    style={
                                        'width': '100%',
                                        'padding': '15px 30px',
@@ -690,7 +693,12 @@ def render_predictions_tab():
                         'font-size': '1.5rem',
                         'letter-spacing': '1px'
                     }),
-                    html.Div(id="prediction-results", style={'min-height': '300px'})
+                    dcc.Loading(
+                        id="prediction-loading",
+                        type="cube",
+                        children=html.Div(id="prediction-results", style={'min-height': '300px'}),
+                        color="#00ff88"
+                    )
                 ], style={
                     'background': '#000000',
                     'border-radius': '0',
@@ -1138,7 +1146,13 @@ def render_upload_train_tab():
                     multiple=False
                 ),
                 
-                html.Div(id='upload-output', className="mt-3")
+                dcc.Loading(
+                    id="upload-loading",
+                    type="circle",
+                    children=html.Div(id='upload-output', className="mt-3"),
+                    color="#00ff88",
+                    style={'marginTop': '20px'}
+                )
             ], className="col-md-12 mb-4", style={
                 'padding': '40px', 
                 'border': '1px solid #1a1a1a', 
@@ -1247,8 +1261,10 @@ def render_upload_train_tab():
                     )
                 ], style={'margin-bottom': '30px'}),
                 
-                html.Button("Start Training", 
-                           id="train-btn",
+                html.Button([
+                    html.Span("Start Training", id="train-btn-text"),
+                    html.Div(className="loading-spinner", id="train-btn-spinner", style={'display': 'none'})
+                ], id="train-btn",
                            style={
                                'width': '100%',
                                'padding': '15px 30px',
@@ -1265,7 +1281,13 @@ def render_upload_train_tab():
                            },
                            n_clicks=0),
                 
-                html.Div(id='training-output', className="mt-4")
+                dcc.Loading(
+                    id="training-loading",
+                    type="default",
+                    children=html.Div(id='training-output', className="mt-4"),
+                    color="#00ff88",
+                    style={'marginTop': '20px'}
+                )
                 
             ], className="col-md-12 mb-4", style={
                 'padding': '40px', 
@@ -1282,14 +1304,20 @@ def render_upload_train_tab():
                     'letter-spacing': '1px',
                     'margin-bottom': '20px'
                 }),
-                html.Div(id='training-progress', 
-                        style={
-                            'padding': '30px', 
-                            'background': '#0a0a0a', 
-                            'border-radius': '0', 
-                            'min-height': '100px',
-                            'border': '1px solid #1a1a1a'
-                        })
+                dcc.Loading(
+                    id="training-progress-loading",
+                    type="dot",
+                    children=html.Div(id='training-progress', 
+                            style={
+                                'padding': '30px', 
+                                'background': '#0a0a0a', 
+                                'border-radius': '0', 
+                                'min-height': '100px',
+                                'border': '1px solid #1a1a1a'
+                            }),
+                    color="#00ff88",
+                    style={'marginTop': '20px'}
+                )
             ], className="col-md-12 mb-4", style={
                 'padding': '40px', 
                 'border': '1px solid #1a1a1a', 
@@ -1623,6 +1651,105 @@ def render_features_tab():
             })
         ])
 
+def create_loading_animation(animation_type="spinner", text="Loading...", size="normal"):
+    """Create loading animation components"""
+    if animation_type == "spinner":
+        spinner_class = "loading-spinner-large" if size == "large" else "loading-spinner"
+        return html.Div([
+            html.Div(className=spinner_class),
+            html.Div(text, className="loading-text")
+        ], style={'text-align': 'center'})
+    
+    elif animation_type == "dots":
+        return html.Div([
+            html.Div([
+                html.Div(),
+                html.Div(),
+                html.Div(),
+                html.Div()
+            ], className="loading-dots"),
+            html.Div(text, className="loading-text")
+        ], style={'text-align': 'center'})
+    
+    elif animation_type == "wave":
+        return html.Div([
+            html.Div([
+                html.Div(),
+                html.Div(),
+                html.Div()
+            ], className="loading-wave"),
+            html.Div(text, className="loading-text")
+        ], style={'text-align': 'center'})
+    
+    elif animation_type == "pulse":
+        return html.Div([
+            html.Div(className="loading-pulse"),
+            html.Span(text, style={'margin-left': '10px'})
+        ], style={'text-align': 'center'})
+    
+    elif animation_type == "progress":
+        return html.Div([
+            html.Div([
+                html.Div(className="loading-progress-bar progress-animated")
+            ], className="loading-progress"),
+            html.Div(text, className="loading-text")
+        ], style={'text-align': 'center'})
+    
+    elif animation_type == "data_processing":
+        return html.Div([
+            html.Div([
+                html.Div([
+                    html.Div(),
+                    html.Div(),
+                    html.Div()
+                ], className="loading-wave"),
+                html.Div("Processing Data...", className="loading-text", style={'margin-top': '15px'})
+            ], style={'text-align': 'center', 'margin-bottom': '20px'}),
+            html.Div([
+                html.Div("🔄 Data Processing Pipeline:", style={
+                    'color': '#cccccc',
+                    'font-size': '0.9rem',
+                    'margin-bottom': '10px',
+                    'text-align': 'left'
+                }),
+                html.Div([
+                    html.Div("📊 Loading dataset...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("🔧 Feature engineering...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("🧹 Data cleaning...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("⚖️ Handling missing values...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("📏 Scaling features...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'})
+                ], style={'padding-left': '20px'})
+            ])
+        ], style={'text-align': 'center'})
+    
+    elif animation_type == "model_training":
+        return html.Div([
+            html.Div([
+                html.Div([
+                    html.Div(),
+                    html.Div(),
+                    html.Div(),
+                    html.Div()
+                ], className="loading-dots"),
+                html.Div("Training AI Models...", className="loading-text", style={'margin-top': '15px'})
+            ], style={'text-align': 'center', 'margin-bottom': '20px'}),
+            html.Div([
+                html.Div("🤖 Model Training Pipeline:", style={
+                    'color': '#cccccc',
+                    'font-size': '0.9rem',
+                    'margin-bottom': '10px',
+                    'text-align': 'left'
+                }),
+                html.Div([
+                    html.Div("🎯 Preparing training data...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("🌲 Training CatBoost models...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("⚡ Optimizing hyperparameters...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("📈 Cross-validation...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'}),
+                    html.Div("💾 Saving trained models...", style={'color': '#888888', 'font-size': '0.8rem', 'margin': '5px 0'})
+                ], style={'padding-left': '20px'})
+            ])
+        ], style={'text-align': 'center'})
+
 @app.callback(
     [Output('upload-output', 'children'),
      Output('column-selection', 'children')],
@@ -1655,6 +1782,26 @@ def upload_data(contents, filename):
         ]), html.Div()
     
     try:
+        # Show loading animation during file processing
+        loading_content = html.Div([
+            html.Div([
+                html.H5("Processing File...", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.2rem',
+                    'letter-spacing': '1px',
+                    'margin-bottom': '15px'
+                }),
+                create_loading_animation("data_processing")
+            ], style={
+                'background': '#000000',
+                'border': '1px solid #1a1a1a',
+                'border-radius': '0',
+                'padding': '30px',
+                'text-align': 'center'
+            })
+        ])
+        
         content_type, content_string = contents.split(',')
         decoded = base64.b64decode(content_string)
         
@@ -2115,6 +2262,8 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
     
     if not models_to_train:
         return html.Div("Please select at least one model to train.", style={'color': '#666666'}), html.Div("No models selected.", style={'color': '#666666'})
+    
+    # Loading animation will be shown automatically by dcc.Loading component
     
     try:
         import os
@@ -3016,6 +3165,32 @@ def make_prediction(n_clicks, period, duration, depth, radius, temp, logg, star_
             })
         ])
     
+    # Show loading animation during prediction
+    prediction_loading = html.Div([
+        html.Div([
+            html.H5("Analyzing TOI Data...", style={
+                'color': '#ffffff',
+                'font-weight': '300',
+                'font-size': '1.2rem',
+                'letter-spacing': '1px',
+                'margin-bottom': '15px'
+            }),
+            create_loading_animation("pulse", "Processing astronomical parameters...", "large"),
+            html.Div([
+                html.Div([
+                    html.Div(className="loading-progress-bar progress-animated")
+                ], className="loading-progress"),
+                html.Div("Running AI classification models...", className="loading-text")
+            ], style={'margin-top': '20px'})
+        ], style={
+            'background': '#000000',
+            'border': '1px solid #1a1a1a',
+            'border-radius': '0',
+            'padding': '30px',
+            'text-align': 'center'
+        })
+    ])
+    
     try:
         if binary_model is None or multiclass_model is None:
             return html.Div([
@@ -3539,6 +3714,216 @@ app.index_string = '''
             .loading {
                 opacity: 0.7;
                 pointer-events: none;
+            }
+            
+            /* Loading Animations */
+            .loading-spinner {
+                display: inline-block;
+                width: 20px;
+                height: 20px;
+                border: 3px solid #f3f3f3;
+                border-top: 3px solid #3498db;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin-right: 10px;
+            }
+            
+            .loading-spinner-large {
+                display: inline-block;
+                width: 40px;
+                height: 40px;
+                border: 4px solid #f3f3f3;
+                border-top: 4px solid #3498db;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 20px auto;
+            }
+            
+            .loading-dots {
+                display: inline-block;
+                position: relative;
+                width: 80px;
+                height: 80px;
+            }
+            
+            .loading-dots div {
+                position: absolute;
+                top: 33px;
+                width: 13px;
+                height: 13px;
+                border-radius: 50%;
+                background: #3498db;
+                animation-timing-function: cubic-bezier(0, 1, 1, 0);
+            }
+            
+            .loading-dots div:nth-child(1) {
+                left: 8px;
+                animation: loading-dots1 0.6s infinite;
+            }
+            
+            .loading-dots div:nth-child(2) {
+                left: 8px;
+                animation: loading-dots2 0.6s infinite;
+            }
+            
+            .loading-dots div:nth-child(3) {
+                left: 32px;
+                animation: loading-dots2 0.6s infinite;
+            }
+            
+            .loading-dots div:nth-child(4) {
+                left: 56px;
+                animation: loading-dots3 0.6s infinite;
+            }
+            
+            .loading-pulse {
+                display: inline-block;
+                width: 20px;
+                height: 20px;
+                background: #3498db;
+                border-radius: 50%;
+                animation: pulse 1.5s ease-in-out infinite;
+                margin-right: 10px;
+            }
+            
+            .loading-wave {
+                display: inline-block;
+                position: relative;
+                width: 80px;
+                height: 80px;
+            }
+            
+            .loading-wave div {
+                position: absolute;
+                top: 33px;
+                width: 13px;
+                height: 13px;
+                border-radius: 50%;
+                background: #3498db;
+                animation: loading-wave 1.2s linear infinite;
+            }
+            
+            .loading-wave div:nth-child(1) { left: 8px; animation-delay: -0.24s; }
+            .loading-wave div:nth-child(2) { left: 8px; animation-delay: -0.12s; }
+            .loading-wave div:nth-child(3) { left: 32px; animation-delay: 0s; }
+            
+            .loading-progress {
+                width: 100%;
+                height: 4px;
+                background: #f3f3f3;
+                border-radius: 2px;
+                overflow: hidden;
+                margin: 10px 0;
+            }
+            
+            .loading-progress-bar {
+                height: 100%;
+                background: linear-gradient(90deg, #3498db, #2ecc71);
+                border-radius: 2px;
+                animation: loading-progress 2s ease-in-out infinite;
+            }
+            
+            .loading-text {
+                color: #666;
+                font-size: 14px;
+                margin-top: 10px;
+                text-align: center;
+            }
+            
+            .loading-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+                color: white;
+            }
+            
+            .loading-card {
+                background: rgba(255, 255, 255, 0.1);
+                padding: 30px;
+                border-radius: 10px;
+                text-align: center;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            
+            /* Animation Keyframes */
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            
+            @keyframes loading-dots1 {
+                0% { transform: scale(0); }
+                100% { transform: scale(1); }
+            }
+            
+            @keyframes loading-dots3 {
+                0% { transform: scale(1); }
+                100% { transform: scale(0); }
+            }
+            
+            @keyframes loading-dots2 {
+                0% { transform: translate(0, 0); }
+                100% { transform: translate(24px, 0); }
+            }
+            
+            @keyframes pulse {
+                0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
+                70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
+                100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+            }
+            
+            @keyframes loading-wave {
+                0%, 40%, 100% { transform: scaleY(0.4); }
+                20% { transform: scaleY(1.0); }
+            }
+            
+            @keyframes loading-progress {
+                0% { width: 0%; }
+                50% { width: 70%; }
+                100% { width: 100%; }
+            }
+            
+            /* Button Loading States */
+            .btn-loading {
+                position: relative;
+                color: transparent !important;
+            }
+            
+            .btn-loading::after {
+                content: "";
+                position: absolute;
+                width: 16px;
+                height: 16px;
+                top: 50%;
+                left: 50%;
+                margin-left: -8px;
+                margin-top: -8px;
+                border: 2px solid #ffffff;
+                border-top: 2px solid transparent;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+            
+            /* Progress Bar with Animation */
+            .progress-animated {
+                background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12, #e74c3c);
+                background-size: 200% 100%;
+                animation: progress-gradient 2s ease infinite;
+            }
+            
+            @keyframes progress-gradient {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
             }
             
             /* Success/Error States */
