@@ -2314,6 +2314,37 @@ def confirm_columns(n_clicks, mapped_values, mapped_ids):
             'padding': '30px'
         })
 
+# Loading state callback - shows loading immediately when button is clicked
+@app.callback(
+    [Output('train-btn-text', 'children'),
+     Output('train-btn-spinner', 'style'),
+     Output('train-btn', 'disabled')],
+    [Input('train-btn', 'n_clicks'),
+     Input('training-output', 'children')],
+    prevent_initial_call=True
+)
+def show_training_loading(n_clicks, training_output):
+    ctx = dash.callback_context
+    
+    if not ctx.triggered:
+        return "Start Training", {'display': 'none'}, False
+    
+    trigger_id = ctx.triggered[0]['prop_id'].split('.')[0]
+    
+    if trigger_id == 'train-btn' and n_clicks and n_clicks > 0:
+        return "Training...", {'display': 'inline-block'}, True
+    elif trigger_id == 'training-output' and training_output:
+        # Check if training is complete by looking for success indicators
+        if isinstance(training_output, list) and len(training_output) > 0:
+            output_str = str(training_output)
+            if any(keyword in output_str for keyword in ['Training completed successfully', '✅', 'Successfully']):
+                return "Start Training", {'display': 'none'}, False
+            elif any(keyword in output_str for keyword in ['Error', 'Training Error', '❌']):
+                return "Start Training", {'display': 'none'}, False
+    
+    return "Start Training", {'display': 'none'}, False
+
+# Main training callback
 @app.callback(
     [Output('training-output', 'children'),
      Output('training-progress', 'children')],
@@ -2331,6 +2362,37 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
     if not models_to_train:
         return (html.Div("Please select at least one model to train.", style={'color': '#666666'}), 
                 html.Div("No models selected.", style={'color': '#666666'}))
+    
+    # Show loading state immediately
+    loading_output = html.Div([
+        html.Div([
+            html.H5("🤖 Training AI Models...", style={
+                'color': '#ffffff',
+                'font-weight': '300',
+                'font-size': '1.2rem',
+                'letter-spacing': '1px',
+                'margin-bottom': '15px'
+            }),
+            create_loading_animation("model_training", "Preparing training pipeline...", "large"),
+            html.Div([
+                html.Div([
+                    html.Div(className="loading-progress-bar progress-animated")
+                ], className="loading-progress"),
+                html.Div("Initializing training process...", className="loading-text")
+            ], style={'margin-top': '20px'})
+        ], style={
+            'background': '#000000',
+            'border': '1px solid #1a1a1a',
+            'border-radius': '0',
+            'padding': '30px',
+            'text-align': 'center'
+        })
+    ])
+    
+    loading_progress = html.Div([
+        html.Div("🔄 Training in progress...", style={'color': '#00ff88', 'font-weight': '500'}),
+        html.Div("Please wait while the AI models are being trained...", style={'color': '#cccccc', 'font-size': '0.9rem'})
+    ])
     
     # Initialize logging
     log_messages = []
@@ -4185,10 +4247,23 @@ app.index_string = '''
                 width: 20px;
                 height: 20px;
                 border: 3px solid #f3f3f3;
-                border-top: 3px solid #3498db;
+                border-top: 3px solid #00ff88;
                 border-radius: 50%;
                 animation: spin 1s linear infinite;
                 margin-right: 10px;
+            }
+            
+            /* Training button specific loading state */
+            #train-btn:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+                background: #cccccc !important;
+                color: #666666 !important;
+            }
+            
+            #train-btn:disabled:hover {
+                background: #cccccc !important;
+                color: #666666 !important;
             }
             
             .loading-spinner-large {
