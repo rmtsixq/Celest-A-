@@ -121,7 +121,7 @@ app.layout = html.Div([
     html.Div([
         html.Div([
             html.Div([
-                html.H2("EXONAUTS", 
+                html.H2("CELESTAI.EARTH", 
                        style={
                            'color': '#ffffff',
                            'margin': '0',
@@ -4449,3 +4449,4 @@ if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=port, use_reloader=False)
 
 # Duplicate main block removed; startup handled above
+
