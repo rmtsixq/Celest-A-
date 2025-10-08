@@ -1,6 +1,6 @@
 # Celest-A - AI-Powered Exoplanet Detection
 
-**Advanced Machine Learning System for TESS Objects of Interest Classification**
+**Advanced Machine Learning System for Multi-Mission Exoplanet Classification**
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -8,23 +8,24 @@
 
 ## Overview
 
-This project presents a **state-of-the-art machine learning system** for classifying TESS Objects of Interest (TOI) using NASA's Transiting Exoplanet Survey Satellite (TESS) data. Our approach leverages advanced feature engineering and the powerful CatBoost algorithm to distinguish between **confirmed planets**, **planet candidates**, and **false positives**.
+This project presents a **state-of-the-art machine learning system** for classifying exoplanets using merged data from **Kepler Objects of Interest (KOI)**, **TESS Objects of Interest (TOI)**, and **K2 Planets and Candidates**. Our approach leverages advanced feature engineering and the powerful CatBoost algorithm to distinguish between **confirmed planets**, **planet candidates**, and **false positives** across multiple NASA missions.
 
 ### Key Features
 
-- **Advanced Feature Engineering**: 25+ engineered features from 7 base TOI parameters
+- **Advanced Feature Engineering**: 25+ engineered features from 7 base parameters across multiple missions
 - **Multi-Class Classification**: Handles Confirmed Planet, Planet Candidate, False Positive  
 - **Binary Classification**: Optimized for Planet vs False Positive detection
 - **Robust Preprocessing**: Intelligent handling of missing values and outliers
-- **Interactive Web Interface**: Real-time TOI classification and exploration
+- **Interactive Web Interface**: Real-time exoplanet classification and exploration
 - **Explainable AI**: Feature importance analysis for interpretable predictions
 
 ## System Architecture
 
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   TOI Raw Data  │    │  Feature Eng.    │    │  Classification │
-│   (8 Features)  │───▶│  (25+ Features)  │───▶│   (CatBoost)    │
+│ Multi-Mission   │    │  Feature Eng.    │    │  Classification │
+│ Raw Data        │───▶│  (25+ Features)  │───▶│   (CatBoost)    │
+│ (KOI+TOI+K2)    │    │                  │    │                 │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
          │                        │                        │
          ▼                        ▼                        ▼
@@ -41,9 +42,31 @@ This project presents a **state-of-the-art machine learning system** for classif
 
 ## Dataset Information
 
-### TOI Dataset Features
+### Merged Multi-Mission Dataset
 
-The **TESS Objects of Interest (TOI)** dataset contains **16,582 objects** with the following features:
+Our comprehensive dataset combines **three major NASA exoplanet surveys** to create a robust training foundation:
+
+#### 1. Kepler Objects of Interest (KOI)
+- **Mission**: Kepler Space Telescope
+- **Content**: Comprehensive list of all confirmed exoplanets, planetary candidates, and false positives
+- **Classification**: "Disposition Using Kepler Data" column
+- **Contribution**: Provides extensive validated planetary data and false positive examples
+
+#### 2. TESS Objects of Interest (TOI)  
+- **Mission**: Transiting Exoplanet Survey Satellite (TESS)
+- **Content**: All confirmed exoplanets, planetary candidates (PC), false positives (FP), ambiguous planetary candidates (APC), and known planets (KP)
+- **Classification**: "TFOWPG Disposition" column
+- **Contribution**: Latest discoveries and current mission data
+
+#### 3. K2 Planets and Candidates
+- **Mission**: K2 (Kepler's Second Light)
+- **Content**: Confirmed exoplanets, planetary candidates, and false positives from K2 mission
+- **Classification**: "Archive Disposition" column  
+- **Contribution**: Extended Kepler mission data with different observing strategies
+
+### Combined Dataset Features
+
+The merged dataset contains **16,582 objects** with the following features:
 
 | Feature | Description | Unit | Importance |
 |---------|-------------|------|------------|
@@ -260,7 +283,7 @@ The project includes a professional landing page with video background:
 - **Web Interface**: `http://localhost:8050/app/` (main application)
 
 ### Features:
-- **Real-time Classification**: Enter TOI parameters for instant predictions
+- **Real-time Classification**: Enter exoplanet parameters for instant predictions
 - **Dataset Explorer**: Interactive statistics and visualizations  
 - **Performance Dashboard**: Model metrics and evaluation plots
 - **Feature Analysis**: Importance rankings and explanations
@@ -271,7 +294,7 @@ The project includes a professional landing page with video background:
 ## Use Cases & Applications
 
 ### For Astronomical Research
-- **Discovery Pipeline**: Automated screening of TOI candidates
+- **Discovery Pipeline**: Automated screening of exoplanet candidates
 - **Follow-up Prioritization**: Rank objects for ground-based confirmation  
 - **Resource Optimization**: Focus efforts on high-probability targets
 - **Cross-Mission Analysis**: Unified framework for different surveys
@@ -299,8 +322,11 @@ The project includes a professional landing page with video background:
 ## Scientific Background & References
 
 ### Mission Context
+- **Kepler Mission**: [NASA's Kepler Space Telescope](https://www.nasa.gov/mission_pages/kepler/main/index.html)
 - **TESS Mission**: [NASA's Transiting Exoplanet Survey Satellite](https://tess.mit.edu/)
+- **K2 Mission**: [Kepler's Second Light](https://www.nasa.gov/mission_pages/kepler/main/index.html)
 - **TOI Catalog**: [TESS Objects of Interest](https://tess.mit.edu/toi-releases/)
+- **KOI Catalog**: [Kepler Objects of Interest](https://exoplanetarchive.ipac.caltech.edu/)
 - **ExoFOP-TESS**: [Follow-up Observing Program](https://exofop.ipac.caltech.edu/tess/)
 
 ### Technical References
@@ -309,7 +335,7 @@ The project includes a professional landing page with video background:
 - **Machine Learning in Astronomy**: Baron, D. "Machine learning in astronomy" (2019)
 
 ### Data Attribution
-This project uses the **TESS Objects of Interest (TOI) catalog**, which is publicly available through NASA's Exoplanet Archive. We acknowledge the TESS mission team, MIT, and NASA for providing this invaluable dataset for exoplanet research.
+This project uses merged data from **Kepler Objects of Interest (KOI)**, **TESS Objects of Interest (TOI)**, and **K2 Planets and Candidates**, which are publicly available through NASA's Exoplanet Archive. We acknowledge the Kepler, TESS, and K2 mission teams, MIT, and NASA for providing these invaluable datasets for exoplanet research.
 
 ## Contributing
 
