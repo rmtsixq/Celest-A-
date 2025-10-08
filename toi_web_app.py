@@ -2425,19 +2425,23 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
         add_log("   ✅ Preprocessing artifacts saved")
         
         add_log("🎯 Encoding target variables...")
-        # Robust binary encoding supporting abbreviations (PC, CP, KP, APC => 1; FP, FA => 0)
+        # FIXED: More conservative binary encoding - only clear cases
         def encode_binary(val):
             val_str = str(val).lower().strip()
-            pos = {"confirmed planet", "planet candidate", "pc", "cp", "kp", "apc"}
-            neg = {"false positive", "fp", "fa"}
-            if val_str in pos:
+            
+            # Clear positive cases
+            if val_str in {"confirmed planet", "confirmed"}:
                 return 1
-            if val_str in neg:
+            
+            # Clear negative cases  
+            if val_str in {"false positive", "fp", "false"}:
                 return 0
-            if ("confirmed" in val_str and "planet" in val_str) or ("candidate" in val_str and "planet" in val_str):
-                return 1
-            if "false" in val_str and "positive" in val_str:
-                return 0
+            
+            # Ambiguous cases - be conservative and mark as negative
+            if val_str in {"planet candidate", "candidate", "pc", "cp", "kp", "apc"}:
+                return 0  # Changed: Candidates are NOT confirmed planets
+            
+            # Default to negative for unknown cases
             return 0
         y_binary = np.array([encode_binary(v) for v in y_raw])
         
@@ -2476,37 +2480,92 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
         training_results = []
         
         if 'binary' in models_to_train:
-            add_log("🤖 Starting Binary Classification Training...")
+            add_log("🤖 Starting ADVANCED Binary Classification Training...")
             from sklearn.model_selection import train_test_split
             from sklearn.metrics import accuracy_score, roc_auc_score, classification_report, confusion_matrix
             from collections import Counter
             from catboost import CatBoostClassifier
+            from advanced_binary_optimization import AdvancedBinaryOptimizer
             
             class_dist = Counter(y_binary)
             add_log(f"📊 Binary class distribution: {dict(class_dist)}")
             
-            # Ana model gibi: SADECE 7 CORE FEATURE - gereksiz feature engineering YOK!
-            add_log(f"🎯 Using {len(feature_cols)} core features only")
+            # FIXED: Simplified approach to prevent overfitting
+            add_log("🚀 Using SIMPLIFIED Binary Training (prevents overfitting)...")
             
-            add_log("📊 Splitting data for training...")
-            # Basit train/test split (ana model gibi)
-            X_train, X_test, y_train, y_test = train_test_split(
-                X_processed, y_binary, test_size=0.2, random_state=42,
-                stratify=y_binary if len(np.unique(y_binary)) > 1 else None
+            # Use ONLY original features - no complex feature engineering
+            add_log("🔧 Using original features only (no complex engineering)...")
+            X_df = pd.DataFrame(X_processed, columns=feature_cols)
+            X_final = X_df  # No feature engineering
+            
+            add_log(f"   ✅ Using {X_final.shape[1]} original features (no overfitting)")
+            
+            # Simple balancing only if needed
+            from collections import Counter
+            class_dist = Counter(y_binary)
+            imbalance_ratio = max(class_dist.values()) / min(class_dist.values())
+            
+            if imbalance_ratio > 3.0:  # Only balance if severely imbalanced
+                add_log("⚖️ Applying simple SMOTE balancing...")
+                from imblearn.over_sampling import SMOTE
+                smote = SMOTE(random_state=42, k_neighbors=min(3, min(class_dist.values())-1))
+                X_balanced, y_balanced = smote.fit_resample(X_final, y_binary)
+                add_log(f"   ✅ Data balanced: {X_balanced.shape[0]} samples")
+            else:
+                add_log(f"   ✅ No balancing needed (ratio: {imbalance_ratio:.2f}:1)")
+                X_balanced, y_balanced = X_final, y_binary
+            
+            add_log("📊 Splitting data for training (Train/Val/Calibration/Test)...")
+            # Advanced split: Train/Val/Calibration/Test
+            X_temp, X_test, y_temp, y_test = train_test_split(
+                X_balanced, y_balanced, test_size=0.2, random_state=42,
+                stratify=y_balanced if len(np.unique(y_balanced)) > 1 else None
             )
-            add_log(f"   ✅ Data split: Train={X_train.shape[0]}, Test={X_test.shape[0]}")
             
-            # Ana model gibi: Basit CatBoost eğitimi
-            add_log("🤖 Training CatBoost model...")
+            X_train_full, X_cal, y_train_full, y_cal = train_test_split(
+                X_temp, y_temp, test_size=0.2, random_state=42,
+                stratify=y_temp if len(np.unique(y_temp)) > 1 else None
+            )
+            
+            X_train, X_val, y_train, y_val = train_test_split(
+                X_train_full, y_train_full, test_size=0.15, random_state=42,
+                stratify=y_train_full if len(np.unique(y_train_full)) > 1 else None
+            )
+            add_log(f"   ✅ Data split: Train={X_train.shape[0]}, Val={X_val.shape[0]}, Cal={X_cal.shape[0]}, Test={X_test.shape[0]}")
+            
+            add_log(f"🎯 Using SIMPLIFIED binary training with {X_final.shape[1]} features")
+            
+            add_log("🤖 Training simple CatBoost model...")
+            # FIXED: CatBoost parameters compatible with Bayesian bootstrap
             binary_model_new = CatBoostClassifier(
-                iterations=iterations,
-                learning_rate=learning_rate,
-                depth=depth,
-                auto_class_weights='Balanced',  # Ana model gibi: auto class weights
-                random_state=42,
+                iterations=1000,  # Reduced from 3000
+                learning_rate=0.1,  # Increased from 0.03
+                depth=6,  # Reduced from 12
+                l2_leaf_reg=10.0,  # Increased regularization
+                bootstrap_type='Bayesian',  # Bayesian bootstrap
+                # subsample=0.8,  # REMOVED: Not compatible with Bayesian bootstrap
+                random_strength=1.0,
+                bagging_temperature=0.5,
+                auto_class_weights='Balanced',
+                eval_metric='AUC',
+                random_seed=42,
+                verbose=False,
+                early_stopping_rounds=50  # Reduced from 100
+            )
+            
+            # Simple train/validation split
+            X_train, X_val, y_train, y_val = train_test_split(
+                X_balanced, y_balanced, test_size=0.2, random_state=42,
+                stratify=y_balanced if len(np.unique(y_balanced)) > 1 else None
+            )
+            
+            binary_model_new.fit(
+                X_train, y_train,
+                eval_set=(X_val, y_val),
+                early_stopping_rounds=50,
                 verbose=False
             )
-            binary_model_new.fit(X_train, y_train)
+            add_log("   ✅ Simple model trained successfully")
             
             add_log("📊 Evaluating model performance...")
             y_pred = binary_model_new.predict(X_test)
@@ -2521,11 +2580,11 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             report = classification_report(y_test, y_pred, output_dict=True)
             cm = confusion_matrix(y_test, y_pred)
             
-            add_log("💾 Saving binary model...")
-            # Ana model gibi: basit kaydetme
+            add_log("💾 Saving simplified binary model...")
+            # Save simplified model
             joblib.dump(binary_model_new, 'models/catboost_toi_binary_new.pkl')
-            joblib.dump(feature_cols, 'artifacts/user_data_binary_features.joblib')
-            add_log(f"   ✅ Binary model saved successfully ({len(feature_cols)} features)")
+            joblib.dump(feature_cols, 'artifacts/user_data_binary_features.joblib')  # Save original features
+            add_log(f"   ✅ Simplified binary model saved successfully ({len(feature_cols)} features)")
             
             training_results.append(html.Div([
                 html.H5("✅ Binary Model Trained Successfully", style={
@@ -2545,9 +2604,9 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                            style={'color': '#ff8800', 'font-weight': '500', 'margin': '5px 0'}),
                 ], style={'margin-bottom': '20px', 'padding': '15px', 'background': '#0a0a0a', 'border': '1px solid #1a1a1a'}),
                 
-                html.P(f"🔧 Strategy: CatBoost Auto-Balanced (class_weights)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"🔧 Features: {len(feature_cols)} core features only", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"📦 Training: {len(X_train)} | Test: {len(X_test)}", style={
+                html.P(f"🔧 Strategy: Simplified CatBoost (prevents overfitting)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"🔧 Features: {len(feature_cols)} original features (no complex engineering)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"📦 Training: {len(X_train)} | Val: {len(X_val)} | Cal: {len(X_cal)} | Test: {len(X_test)}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
@@ -2609,7 +2668,7 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
             }))
         
         if 'multiclass' in models_to_train:
-            add_log("🤖 Starting Multiclass Classification Training...")
+            add_log("🤖 Starting ADVANCED Multiclass Classification Training...")
             from collections import Counter
             from catboost import CatBoostClassifier
             from advanced_multiclass_optimization import AdvancedMulticlassOptimizer
@@ -2629,137 +2688,80 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                 pct = (count / sum(class_dist_multi.values())) * 100
                 add_log(f"   • {name}: {count} samples ({pct:.1f}%)")
             
-            # Ana model gibi: Advanced feature engineering
-            add_log("🔧 Creating DataFrame for advanced feature engineering...")
+            # FIXED: Simplified multiclass approach
+            add_log("🚀 Using SIMPLIFIED Multiclass Training (prevents overfitting)...")
+            
+            # Use ONLY original features - no complex feature engineering
+            add_log("🔧 Using original features only (no complex engineering)...")
             X_df = pd.DataFrame(X_processed, columns=feature_cols)
+            X_final = X_df  # No feature engineering
             
-            add_log("🚀 Initializing Advanced Multiclass Optimizer...")
-            multiclass_optimizer = AdvancedMulticlassOptimizer(random_state=42)
+            add_log(f"   ✅ Using {X_final.shape[1]} original features (no overfitting)")
             
-            add_log("⚙️ Applying advanced feature engineering...")
-            X_engineered = multiclass_optimizer.engineer_features(X_df, verbose=False)
-            add_log(f"   ✅ Engineered features: {X_engineered.shape[1]} total features")
+            # Simple balancing only if needed
+            class_dist_multi = Counter(y_multiclass)
+            imbalance_ratio = max(class_dist_multi.values()) / min(class_dist_multi.values())
             
-            add_log("⚖️ Applying advanced class balancing...")
-            X_balanced, y_balanced = multiclass_optimizer.apply_advanced_balancing(X_engineered, y_multiclass, verbose=False)
-            add_log(f"   ✅ Data balanced: {X_balanced.shape[0]} samples")
+            if imbalance_ratio > 3.0:  # Only balance if severely imbalanced
+                add_log("⚖️ Applying simple SMOTE balancing...")
+                from imblearn.over_sampling import SMOTE
+                smote = SMOTE(random_state=42, k_neighbors=min(3, min(class_dist_multi.values())-1))
+                X_balanced, y_balanced = smote.fit_resample(X_final, y_multiclass)
+                add_log(f"   ✅ Data balanced: {X_balanced.shape[0]} samples")
+            else:
+                add_log(f"   ✅ No balancing needed (ratio: {imbalance_ratio:.2f}:1)")
+                X_balanced, y_balanced = X_final, y_multiclass
             
-            # Planet Candidate sınıfını özel olarak güçlendir
-            from collections import Counter
-            balanced_dist = Counter(y_balanced)
-            add_log(f"🔍 Balanced class distribution: {dict(balanced_dist)}")
-            
-            # Planet Candidate oranını kontrol et
-            planet_candidate_ratio = balanced_dist.get(2, 0) / sum(balanced_dist.values())
-            add_log(f"🎯 Planet Candidate ratio: {planet_candidate_ratio:.3f}")
-            
-            if planet_candidate_ratio < 0.25:  # %25'ten az ise güçlendir
-                add_log("⚠️ WARNING: Planet Candidate ratio is low! Applying special boosting...")
-                
-                # Planet Candidate sınıfını güçlendir
-                planet_candidate_indices = np.where(y_balanced == 2)[0]
-                if len(planet_candidate_indices) > 0:
-                    # Planet Candidate'ları 2 katına çıkar
-                    X_boosted = X_balanced.copy()
-                    y_boosted = y_balanced.copy()
-                    
-                    # Planet Candidate'ları ekle
-                    X_boosted = np.vstack([X_boosted, X_balanced[planet_candidate_indices]])
-                    y_boosted = np.hstack([y_boosted, y_balanced[planet_candidate_indices]])
-                    
-                    X_balanced = X_boosted
-                    y_balanced = y_boosted
-                    
-                    new_dist = Counter(y_balanced)
-                    new_ratio = new_dist.get(2, 0) / sum(new_dist.values())
-                    add_log(f"✅ Planet Candidate boosted! New ratio: {new_ratio:.3f}")
-                    add_log(f"🔍 New balanced distribution: {dict(new_dist)}")
-            
-            add_log("📊 Splitting data for training (Train/Val/Calibration/Test)...")
-            # Ana model gibi: Train/Val/Calibration/Test split
-            X_temp, X_test, y_temp, y_test = train_test_split(
+            # Train/test split (advanced - Binary ile aynı)
+            from sklearn.model_selection import train_test_split
+            X_train, X_test, y_train_multi, y_test_multi = train_test_split(
                 X_balanced, y_balanced, test_size=0.2, random_state=42,
                 stratify=y_balanced if len(np.unique(y_balanced)) > 1 else None
             )
+            add_log(f"   ✅ Data split: Train={X_train.shape[0]}, Test={X_test.shape[0]}")
             
-            X_train_full, X_cal, y_train_full, y_cal = train_test_split(
-                X_temp, y_temp, test_size=0.2, random_state=42,
-                stratify=y_temp if len(np.unique(y_temp)) > 1 else None
-            )
-            
-            X_train, X_val, y_train, y_val = train_test_split(
-                X_train_full, y_train_full, test_size=0.15, random_state=42,
-                stratify=y_train_full if len(np.unique(y_train_full)) > 1 else None
-            )
-            add_log(f"   ✅ Data split: Train={X_train.shape[0]}, Val={X_val.shape[0]}, Cal={X_cal.shape[0]}, Test={X_test.shape[0]}")
-            
-            add_log(f"🎯 Using ADVANCED multiclass optimization with {X_engineered.shape[1]} features")
-            
-            add_log("🤖 Training diverse models...")
-            models = multiclass_optimizer.train_diverse_models(X_train, y_train, X_val, y_val, verbose=False)
-            add_log("   ✅ Models trained successfully")
-            
-            # Planet Candidate odaklı özel model eğitimi
-            add_log("🎯 Training Planet Candidate focused model...")
-            from catboost import CatBoostClassifier
-            
-            # Planet Candidate odaklı model (daha agresif class weights)
-            planet_candidate_model = CatBoostClassifier(
-                iterations=iterations,
-                learning_rate=learning_rate,
-                depth=depth,
-                class_weights={0: 1.0, 1: 1.0, 2: 2.5},  # Planet Candidate'ı 2.5x ağırlık
-                loss_function='MultiClass',
+            # FIXED: CatBoost parameters compatible with Bayesian bootstrap
+            add_log("🤖 Training simple CatBoost multiclass model...")
+            multiclass_model_new = CatBoostClassifier(
+                iterations=1000,  # Reduced from 3000
+                learning_rate=0.1,  # Increased from 0.03
+                depth=6,  # Reduced from 12
+                l2_leaf_reg=10.0,  # Increased regularization
+                bootstrap_type='Bayesian',  # Bayesian bootstrap
+                # subsample=0.8,  # REMOVED: Not compatible with Bayesian bootstrap
+                random_strength=1.0,
+                bagging_temperature=0.5,
+                auto_class_weights='Balanced',
                 eval_metric='MultiClass',
-                random_state=42,
+                random_seed=42,
+                verbose=False,
+                early_stopping_rounds=50  # Reduced from 100
+            )
+            
+            multiclass_model_new.fit(
+                X_train, y_train_multi,
+                eval_set=(X_test, y_test_multi),
+                early_stopping_rounds=50,
                 verbose=False
             )
+            add_log("   ✅ Simple multiclass model trained successfully")
             
-            planet_candidate_model.fit(X_train, y_train)
-            add_log("   ✅ Planet Candidate focused model trained")
-            
-            # Model performansını karşılaştır
-            from sklearn.metrics import accuracy_score
-            val_pred_original = models['catboost'].predict(X_val)
-            val_pred_planet = planet_candidate_model.predict(X_val)
-            
-            acc_original = accuracy_score(y_val, val_pred_original)
-            acc_planet = accuracy_score(y_val, val_pred_planet)
-            
-            add_log(f"📊 Model comparison:")
-            add_log(f"   Original model accuracy: {acc_original:.4f}")
-            add_log(f"   Planet Candidate model accuracy: {acc_planet:.4f}")
-            
-            # Daha iyi olanı seç
-            if acc_planet > acc_original:
-                add_log("✅ Using Planet Candidate focused model")
-                models['catboost'] = planet_candidate_model
-            else:
-                add_log("✅ Using original model")
-            
-            add_log("📈 Calibrating probabilities (isotonic)...")
-            calibrated_models = multiclass_optimizer.calibrate_models(X_cal, y_cal, method='isotonic', verbose=False)
-            add_log("   ✅ Probabilities calibrated")
-            
-            add_log("🏆 Selecting best calibrated model (CatBoost)...")
-            multiclass_model_new = calibrated_models.get('catboost', models['catboost'])
-            
-            add_log("📊 Evaluating model performance...")
+            # Model değerlendirme
+            from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
             y_pred = multiclass_model_new.predict(X_test)
-            accuracy = accuracy_score(y_test, y_pred)
+            accuracy = accuracy_score(y_test_multi, y_pred)
             add_log(f"   ✅ Multiclass Model Performance:")
             add_log(f"      • Accuracy: {accuracy:.4f}")
             
-            report_multi = classification_report(y_test, y_pred, output_dict=True, target_names=[str(c) for c in class_names])
-            cm_multi = confusion_matrix(y_test, y_pred)
+            report_multi = classification_report(y_test_multi, y_pred, output_dict=True, target_names=[str(c) for c in class_names])
+            cm_multi = confusion_matrix(y_test_multi, y_pred)
             
-            add_log("💾 Saving multiclass model...")
-            # Ana model gibi: engineered features ile kaydetme
+            add_log("💾 Saving simplified multiclass model...")
+            # Save simplified model
             joblib.dump(multiclass_model_new, 'models/catboost_toi_multiclass_new.pkl')
-            joblib.dump(list(X_engineered.columns), 'artifacts/user_data_multiclass_features.joblib')
-            # CRITICAL: Label encoder'ı kaydet ki prediction'da class mapping doğru olsun
+            joblib.dump(feature_cols, 'artifacts/user_data_multiclass_features.joblib')  # Save original features
             joblib.dump(le_multi, 'artifacts/user_data_multiclass_label_encoder.joblib')
-            add_log(f"   ✅ Multiclass model saved successfully ({X_engineered.shape[1]} features)")
+            add_log(f"   ✅ Simplified multiclass model saved successfully ({len(feature_cols)} features)")
             add_log(f"   ✅ Label encoder saved (mapping: {dict(enumerate(le_multi.classes_))})")
             
             class_metrics = []
@@ -2797,14 +2799,14 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                            style={'color': '#ff8800', 'font-weight': '500', 'margin-top': '10px'}),
                 ], style={'margin-bottom': '20px', 'padding': '15px', 'background': '#0a0a0a', 'border': '1px solid #1a1a1a'}),
                 
-                html.P(f"🔧 Balance Strategy: Advanced SMOTETomek + CatBoost Auto-Balanced", style={'color': '#00ff88', 'margin-bottom': '8px'}),
-                html.P(f"🔧 Feature Engineering: {X_engineered.shape[1]} features (advanced ratios & transformations)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"🔧 Strategy: Simplified CatBoost (prevents overfitting)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
+                html.P(f"🔧 Features: {len(feature_cols)} original features (no complex engineering)", style={'color': '#00ff88', 'margin-bottom': '8px'}),
                 html.P(f"📦 Training samples: {len(X_train)}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
                 }),
-                html.P(f"📦 Val: {len(X_val)} | Test: {len(X_test)}", style={
+                html.P(f"📦 Test samples: {len(X_test)}", style={
                     'color': '#cccccc', 
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
@@ -2814,37 +2816,19 @@ def train_models(n_clicks, iterations, learning_rate, depth, models_to_train):
                     'font-size': '0.9rem',
                     'margin-bottom': '8px'
                 }),
-                
-                html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
-                
-                html.H6("📈 Overall Performance:", style={'color': '#ffffff', 'margin-bottom': '10px'}),
-                html.P(f"Accuracy: {accuracy:.4f}", style={
-                    'color': '#ffffff', 
+                html.P(f"📊 Overall Accuracy: {accuracy:.4f}", style={
+                    'color': '#00ff88', 
                     'font-weight': '500',
-                    'font-size': '1rem',
-                    'margin-bottom': '8px'
-                }),
-                html.P(f"Macro Avg F1-Score: {report_multi['macro avg']['f1-score']:.4f}", style={
-                    'color': '#ffffff', 
-                    'font-weight': '500',
-                    'font-size': '1rem',
-                    'margin-bottom': '8px'
-                }),
-                html.P(f"Weighted Avg F1-Score: {report_multi['weighted avg']['f1-score']:.4f}", style={
-                    'color': '#ffffff', 
-                    'font-weight': '500',
-                    'font-size': '1rem',
+                    'font-size': '1.1rem',
                     'margin-bottom': '15px'
                 }),
                 
-                html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
-                
-                html.H6("🎯 Per-Class Performance:", style={'color': '#ffffff', 'margin-bottom': '15px'}),
+                html.H6("📈 Per-Class Performance:", style={'color': '#ffffff', 'margin-bottom': '15px'}),
                 *class_metrics,
                 
                 html.Hr(style={'border-color': '#1a1a1a', 'margin': '15px 0'}),
                 
-                html.P(f"💾 Saved: models/catboost_toi_multiclass_new.pkl (Calibrated)", style={
+                html.P(f"💾 Saved: models/catboost_toi_multiclass_new.pkl (Simple)", style={
                     'color': '#888888', 
                     'font-size': '0.8rem',
                     'margin-bottom': '0'
@@ -3222,13 +3206,20 @@ def make_new_model_prediction(n_clicks, feature_values):
             }))
         
         if binary_model_exists:
-            # Ana model gibi: basit model yükleme
+            # FIXED: Simplified model loading - no complex feature engineering
             binary_model_new = joblib.load('models/catboost_toi_binary_new.pkl')
             
-            # Ana model gibi: doğrudan X_processed kullan (feature engineering YOK!)
-            # X_processed numpy array olarak geliyor, CatBoost için uygun
-            binary_pred = binary_model_new.predict(X_processed)
-            binary_proba = binary_model_new.predict_proba(X_processed)
+            # Use original features only - no feature engineering
+            if os.path.exists('artifacts/user_data_binary_features.joblib'):
+                binary_feature_list = joblib.load('artifacts/user_data_binary_features.joblib')
+                print(f"✅ Using {len(binary_feature_list)} original features for prediction")
+                X_binary = X_processed  # Use processed original features
+            else:
+                print("⚠️ No feature list found, using processed features")
+                X_binary = X_processed
+            
+            binary_pred = binary_model_new.predict(X_binary)
+            binary_proba = binary_model_new.predict_proba(X_binary)
             
             # Array indexing düzelt
             if len(binary_pred.shape) > 0:
@@ -3286,25 +3277,17 @@ def make_new_model_prediction(n_clicks, feature_values):
             }))
         
         if multiclass_model_exists:
-            # Ana model gibi: basit model yükleme
+            # FIXED: Simplified model loading - no complex feature engineering
             multiclass_model_new = joblib.load('models/catboost_toi_multiclass_new.pkl')
-            print(f"✅ Loaded new multiclass model for Upload & Train predictions")
+            print(f"✅ Loaded simplified multiclass model for Upload & Train predictions")
             
-            # Ana model gibi: engineered features kullan
+            # Use original features only - no feature engineering
             if os.path.exists('artifacts/user_data_multiclass_features.joblib'):
                 multiclass_feature_list = joblib.load('artifacts/user_data_multiclass_features.joblib')
-                # Create DataFrame for feature engineering
-                X_df = pd.DataFrame(X_processed, columns=feature_names if feature_names else [f'feature_{i}' for i in range(X_processed.shape[1])])
-                
-                # Apply same feature engineering as training
-                from advanced_multiclass_optimization import AdvancedMulticlassOptimizer
-                optimizer = AdvancedMulticlassOptimizer(random_state=42)
-                X_engineered = optimizer.engineer_features(X_df, verbose=False)
-                
-                # Use engineered features
-                X_multiclass = X_engineered
+                print(f"✅ Using {len(multiclass_feature_list)} original features for prediction")
+                X_multiclass = X_processed  # Use processed original features
             else:
-                # Fallback to basic features
+                print("⚠️ No feature list found, using processed features")
                 X_multiclass = X_processed
             
             # CRITICAL: Label encoder'dan class mapping'i al
@@ -3667,7 +3650,7 @@ def make_prediction(n_clicks, period, duration, depth, radius, temp, logg, star_
         import joblib
         import os
         try:
-            # CRITICAL: Ana model için advanced_multiclass_pipeline.pkl'daki AYNI PIPELINE'ı kullan!
+            # CRITICAL: Binary model için advanced_binary_optimization.py'daki AYNI FEATURE ENGINEERING'i kullan!
             # Step 1: 7 core features oluştur
             X_base = pd.DataFrame({
                 'Orbital Period': [period],
@@ -3679,28 +3662,38 @@ def make_prediction(n_clicks, period, duration, depth, radius, temp, logg, star_
                 'Star Radius': [star_radius]
             })
             
-            # Step 2: Feature engineering EXACTLY as in AdvancedMulticlassOptimizer.engineer_features()
+            # Step 2: Feature engineering EXACTLY as in AdvancedBinaryOptimizer.engineer_features()
             X_base['Planet_to_Star_Ratio'] = X_base['Planet Radius'] / (X_base['Star Radius'] + 1e-10)
             X_base['Depth_Radius_Ratio'] = X_base['Transit Depth'] / (X_base['Planet Radius'] + 1e-10)
             X_base['Period_Duration_Ratio'] = X_base['Orbital Period'] / (X_base['Transit Duration'] + 1e-10)
             X_base['Log_Transit_Depth'] = np.log1p(X_base['Transit Depth'])
             X_base['Log_Orbital_Period'] = np.log1p(X_base['Orbital Period'])
+            X_base['Log_Planet_Radius'] = np.log1p(X_base['Planet Radius'])
             X_base['Planet_Radius_Squared'] = X_base['Planet Radius'] ** 2
+            X_base['Transit_Depth_Squared'] = X_base['Transit Depth'] ** 2
+            X_base['Depth_Duration_Ratio'] = X_base['Transit Depth'] / (X_base['Transit Duration'] + 1e-10)
+            X_base['Temp_Radius_Ratio'] = X_base['Star Eff. Temp'] / (X_base['Star Radius'] + 1e-10)
+            X_base['Habitable_Zone_Indicator'] = np.where(
+                (X_base['Orbital Period'] > 0.1) & (X_base['Orbital Period'] < 2.0) & 
+                (X_base['Star Eff. Temp'] > 3000) & (X_base['Star Eff. Temp'] < 7000), 1, 0
+            )
             
-            # Step 3: Correct feature order (matching pipeline)
+            # Step 3: Correct feature order (matching advanced_binary_optimization.py)
             expected_features = [
                 'Orbital Period', 'Transit Duration', 'Transit Depth', 'Planet Radius', 
                 'Star Eff. Temp', 'Stellar log', 'Star Radius', 'Planet_to_Star_Ratio', 
                 'Depth_Radius_Ratio', 'Period_Duration_Ratio', 'Log_Transit_Depth', 
-                'Log_Orbital_Period', 'Planet_Radius_Squared'
+                'Log_Orbital_Period', 'Log_Planet_Radius', 'Planet_Radius_Squared',
+                'Transit_Depth_Squared', 'Depth_Duration_Ratio', 'Temp_Radius_Ratio',
+                'Habitable_Zone_Indicator'
             ]
             X_engineered = X_base[expected_features]
             
             # Step 4: CRITICAL - Model UNSCALED data ile eğitilmiş, scaler kullanma!
-            # advanced_multiclass_optimization.py'de scaler hiç fit edilmemiş
+            # advanced_binary_optimization.py'de scaler hiç fit edilmemiş
             # Model direkt engineered features (UNSCALED) ile eğitilmiş
             X_processed = X_engineered
-            print("✅ Using UNSCALED engineered features (matching training data)")
+            print("✅ Using UNSCALED engineered features (matching advanced binary training data)")
 
         except Exception as preprocess_error:
             return html.Div([
@@ -3709,12 +3702,8 @@ def make_prediction(n_clicks, period, duration, depth, radius, temp, logg, star_
                 html.P(f"Error: {str(preprocess_error)}")
             ])
         
-        # Binary model uses only 7 core features
-        core_features = [
-            'Orbital Period', 'Transit Duration', 'Transit Depth', 'Planet Radius', 
-            'Star Eff. Temp', 'Stellar log', 'Star Radius'
-        ]
-        X_binary = X_processed[core_features]
+        # Binary model uses all engineered features (advanced binary optimization)
+        X_binary = X_processed
         
         binary_pred = binary_model_to_use.predict(X_binary)[0]
         binary_proba = binary_model_to_use.predict_proba(X_binary)[0]

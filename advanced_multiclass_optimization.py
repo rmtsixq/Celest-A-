@@ -106,26 +106,74 @@ class AdvancedMulticlassOptimizer:
     def apply_advanced_balancing(self, X, y, verbose=True):
         if verbose:
             print("\n✓ Applying advanced class balancing...")
+        
         class_dist = Counter(y)
         imbalance_ratio = max(class_dist.values()) / min(class_dist.values())
-        if imbalance_ratio > 2.0:
-            if verbose:
-                print("   → Using SMOTETomek (SMOTE + Tomek)")
-            balancer = SMOTETomek(random_state=self.random_state)
-        elif imbalance_ratio > 1.5:
-            if verbose:
-                print("   → Using SMOTE")
-            balancer = SMOTE(random_state=self.random_state)
-        else:
-            if verbose:
-                print("   → Using ADASYN")
-            balancer = ADASYN(random_state=self.random_state)
-        X_balanced, y_balanced = balancer.fit_resample(X, y)
+        
+        # SMOTE için minimum gereksinimler kontrolü
+        min_samples = min(class_dist.values())
+        n_features = X.shape[1] if hasattr(X, 'shape') else len(X.columns)
+        
         if verbose:
-            new_dist = Counter(y_balanced)
-            print(f"   Before: {dict(class_dist)}")
-            print(f"   After:  {dict(new_dist)}")
-        return X_balanced, y_balanced
+            print(f"   Class distribution: {dict(class_dist)}")
+            print(f"   Imbalance ratio: {imbalance_ratio:.2f}:1")
+            print(f"   Min samples: {min_samples}, Features: {n_features}")
+        
+        # SMOTE için minimum gereksinimler
+        if min_samples < 2:
+            if verbose:
+                print("   ⚠️ Not enough samples for balancing, returning original data")
+            return X, y
+        
+        # Çok az sınıf varsa balancing yapma
+        if len(class_dist) < 2:
+            if verbose:
+                print("   ⚠️ Only one class found, returning original data")
+            return X, y
+        
+        try:
+            if imbalance_ratio > 2.0:
+                if verbose:
+                    print("   → Using SMOTETomek (SMOTE + Tomek)")
+                # SMOTETomek için güvenli parametreler
+                balancer = SMOTETomek(
+                    random_state=self.random_state,
+                    sampling_strategy='auto',  # Otomatik strateji
+                    k_neighbors=min(3, min_samples - 1)  # Güvenli k_neighbors
+                )
+            elif imbalance_ratio > 1.5:
+                if verbose:
+                    print("   → Using SMOTE")
+                # SMOTE için güvenli parametreler
+                balancer = SMOTE(
+                    random_state=self.random_state,
+                    sampling_strategy='auto',  # Otomatik strateji
+                    k_neighbors=min(3, min_samples - 1)  # Güvenli k_neighbors
+                )
+            else:
+                if verbose:
+                    print("   → Using ADASYN")
+                # ADASYN için güvenli parametreler
+                balancer = ADASYN(
+                    random_state=self.random_state,
+                    sampling_strategy='auto',  # Otomatik strateji
+                    n_neighbors=min(3, min_samples - 1)  # Güvenli n_neighbors
+                )
+            
+            X_balanced, y_balanced = balancer.fit_resample(X, y)
+            
+            if verbose:
+                new_dist = Counter(y_balanced)
+                print(f"   Before: {dict(class_dist)}")
+                print(f"   After:  {dict(new_dist)}")
+            
+            return X_balanced, y_balanced
+            
+        except Exception as e:
+            if verbose:
+                print(f"   ⚠️ Balancing failed: {str(e)}")
+                print("   → Returning original data without balancing")
+            return X, y
     def train_diverse_models(self, X_train, y_train, X_val, y_val, verbose=True):
         if verbose:
             print("\n" + "="*70)
