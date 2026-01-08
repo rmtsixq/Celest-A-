@@ -53,4 +53,8 @@ catboost_info/
 *.tmp
 *.bak
 
+# Environment variables
+.env
+.env.local
+.env.*.local
 

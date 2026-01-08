@@ -25,8 +25,12 @@ import io
 import warnings
 import sys
 import os
+from dotenv import load_dotenv
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 warnings.filterwarnings('ignore')
+
+# Load environment variables
+load_dotenv()
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -138,14 +142,94 @@ app.layout = html.Div([
                            style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
                 html.Button("Make Predictions", id="nav-predictions", className="nav-btn",
                            style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
-                html.Button("Model Performance", id="nav-performance", className="nav-btn",
-                           style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
-                html.Button("Feature Analysis", id="nav-features", className="nav-btn",
-                           style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
                 html.Button("Upload & Train", id="nav-upload", className="nav-btn", 
                            style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
+                # Hidden buttons for navigation (used by hamburger menu)
+                html.Button("Model Performance", id="nav-performance", className="nav-btn",
+                           style={'display': 'none'}),
+                html.Button("Feature Analysis", id="nav-features", className="nav-btn",
+                           style={'display': 'none'}),
                 html.Button("API Documentation", id="nav-api", className="nav-btn",
-                           style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'})
+                           style={'display': 'none'}),
+                html.Div([
+                    html.Button("☰", id="btn-user-menu", className="nav-btn",
+                               style={'background': 'transparent', 'border': '1px solid #ffffff', 'color': '#ffffff', 'padding': '8px 15px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500', 'font-size': '1.2rem', 'line-height': '1'}),
+                    html.Div(id="user-menu-dropdown", style={
+                        'position': 'absolute',
+                        'top': 'calc(100% + 10px)',
+                        'right': '0',
+                        'background': '#000000',
+                        'border': '1px solid #1a1a1a',
+                        'border-radius': '0',
+                        'padding': '10px 0',
+                        'min-width': '200px',
+                        'display': 'none',
+                        'z-index': '1001',
+                        'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'
+                    }, children=[
+                        html.Div(id="user-menu-content", children=[
+                            html.Button("Model Performance", id="nav-performance-menu", style={
+                                'width': '100%',
+                                'padding': '12px 20px',
+                                'background': 'transparent',
+                                'border': 'none',
+                                'color': '#ffffff',
+                                'text-align': 'left',
+                                'cursor': 'pointer',
+                                'transition': 'all 0.3s ease',
+                                'font-size': '0.95rem'
+                            }),
+                            html.Button("Feature Analysis", id="nav-features-menu", style={
+                                'width': '100%',
+                                'padding': '12px 20px',
+                                'background': 'transparent',
+                                'border': 'none',
+                                'color': '#ffffff',
+                                'text-align': 'left',
+                                'cursor': 'pointer',
+                                'transition': 'all 0.3s ease',
+                                'font-size': '0.95rem',
+                                'border-top': '1px solid #1a1a1a'
+                            }),
+                            html.Button("API Documentation", id="nav-api-menu", style={
+                                'width': '100%',
+                                'padding': '12px 20px',
+                                'background': 'transparent',
+                                'border': 'none',
+                                'color': '#ffffff',
+                                'text-align': 'left',
+                                'cursor': 'pointer',
+                                'transition': 'all 0.3s ease',
+                                'font-size': '0.95rem',
+                                'border-top': '1px solid #1a1a1a'
+                            }),
+                            html.Div(style={'border-top': '1px solid #1a1a1a', 'margin': '8px 0'}),
+                            html.Button("Login", id="btn-login-menu", style={
+                                'width': '100%',
+                                'padding': '12px 20px',
+                                'background': 'transparent',
+                                'border': 'none',
+                                'color': '#ffffff',
+                                'text-align': 'left',
+                                'cursor': 'pointer',
+                                'transition': 'all 0.3s ease',
+                                'font-size': '0.95rem'
+                            }),
+                            html.Button("Sign Up", id="btn-signup-menu", style={
+                                'width': '100%',
+                                'padding': '12px 20px',
+                                'background': 'transparent',
+                                'border': 'none',
+                                'color': '#ffffff',
+                                'text-align': 'left',
+                                'cursor': 'pointer',
+                                'transition': 'all 0.3s ease',
+                                'font-size': '0.95rem',
+                                'border-top': '1px solid #1a1a1a'
+                            })
+                        ])
+                    ])
+                ], style={'display': 'flex', 'align-items': 'center', 'margin-left': '20px', 'position': 'relative'})
             ], style={'display': 'flex', 'align-items': 'center'})
         ], style={
             'display': 'flex',
@@ -173,8 +257,290 @@ app.layout = html.Div([
         html.Div(id="tab-content", style={'padding': '0 40px 40px 40px', 'max-width': '1400px', 'margin': '0 auto'})
     ], style={'backgroundColor': '#000000', 'min-height': '100vh'}),
     
-    dcc.Store(id='active-tab', data='overview')
+    dcc.Store(id='active-tab', data='overview'),
+    dcc.Store(id='user-auth-state', data={'logged_in': False, 'user_email': None}),
+    
+    # Login Modal
+    html.Div(id="login-modal", style={'display': 'none'}, children=[
+        html.Div([
+            html.Div([
+                html.H3("Login", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.8rem',
+                    'letter-spacing': '1px',
+                    'margin-bottom': '30px',
+                    'text-align': 'center'
+                }),
+                html.Div(id="login-error", style={'display': 'none', 'color': '#ff6b6b', 'margin-bottom': '15px', 'text-align': 'center', 'font-size': '0.9rem'}),
+                dcc.Input(id="login-email", type="email", placeholder="Email", style={
+                    'width': '100%',
+                    'padding': '12px 15px',
+                    'margin-bottom': '15px',
+                    'background': '#0a0a0a',
+                    'border': '1px solid #1a1a1a',
+                    'color': '#ffffff',
+                    'border-radius': '0',
+                    'font-size': '0.95rem'
+                }),
+                dcc.Input(id="login-password", type="password", placeholder="Password", style={
+                    'width': '100%',
+                    'padding': '12px 15px',
+                    'margin-bottom': '20px',
+                    'background': '#0a0a0a',
+                    'border': '1px solid #1a1a1a',
+                    'color': '#ffffff',
+                    'border-radius': '0',
+                    'font-size': '0.95rem'
+                }),
+                html.Button("Login", id="btn-login-submit", style={
+                    'width': '100%',
+                    'padding': '12px',
+                    'background': '#ffffff',
+                    'color': '#000000',
+                    'border': 'none',
+                    'border-radius': '0',
+                    'font-weight': '500',
+                    'font-size': '1rem',
+                    'cursor': 'pointer',
+                    'transition': 'all 0.3s ease',
+                    'margin-bottom': '15px'
+                }),
+                html.Div([
+                    html.Span("Don't have an account? ", style={'color': '#666666', 'font-size': '0.9rem'}),
+                    html.A("Sign Up", id="switch-to-signup", style={'color': '#ffffff', 'cursor': 'pointer', 'text-decoration': 'underline', 'font-size': '0.9rem'})
+                ], style={'text-align': 'center'}),
+                html.Button("✕", id="btn-close-login", style={
+                    'position': 'absolute',
+                    'top': '15px',
+                    'right': '15px',
+                    'background': 'transparent',
+                    'border': 'none',
+                    'color': '#ffffff',
+                    'font-size': '1.5rem',
+                    'cursor': 'pointer',
+                    'padding': '5px 10px'
+                })
+            ], style={
+                'background': '#000000',
+                'border': '1px solid #1a1a1a',
+                'padding': '40px',
+                'max-width': '400px',
+                'width': '100%',
+                'position': 'relative'
+            })
+        ], style={
+            'position': 'fixed',
+            'top': '0',
+            'left': '0',
+            'width': '100%',
+            'height': '100%',
+            'background': 'rgba(0, 0, 0, 0.8)',
+            'display': 'flex',
+            'align-items': 'center',
+            'justify-content': 'center',
+            'z-index': '10000',
+            'backdrop-filter': 'blur(5px)'
+        })
+    ]),
+    
+    # Sign Up Modal
+    html.Div(id="signup-modal", style={'display': 'none'}, children=[
+        html.Div([
+            html.Div([
+                html.H3("Sign Up", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.8rem',
+                    'letter-spacing': '1px',
+                    'margin-bottom': '30px',
+                    'text-align': 'center'
+                }),
+                html.Div(id="signup-error", style={'display': 'none', 'color': '#ff6b6b', 'margin-bottom': '15px', 'text-align': 'center', 'font-size': '0.9rem'}),
+                dcc.Input(id="signup-email", type="email", placeholder="Email", style={
+                    'width': '100%',
+                    'padding': '12px 15px',
+                    'margin-bottom': '15px',
+                    'background': '#0a0a0a',
+                    'border': '1px solid #1a1a1a',
+                    'color': '#ffffff',
+                    'border-radius': '0',
+                    'font-size': '0.95rem'
+                }),
+                dcc.Input(id="signup-password", type="password", placeholder="Password", style={
+                    'width': '100%',
+                    'padding': '12px 15px',
+                    'margin-bottom': '15px',
+                    'background': '#0a0a0a',
+                    'border': '1px solid #1a1a1a',
+                    'color': '#ffffff',
+                    'border-radius': '0',
+                    'font-size': '0.95rem'
+                }),
+                dcc.Input(id="signup-password-confirm", type="password", placeholder="Confirm Password", style={
+                    'width': '100%',
+                    'padding': '12px 15px',
+                    'margin-bottom': '20px',
+                    'background': '#0a0a0a',
+                    'border': '1px solid #1a1a1a',
+                    'color': '#ffffff',
+                    'border-radius': '0',
+                    'font-size': '0.95rem'
+                }),
+                html.Button("Sign Up", id="btn-signup-submit", style={
+                    'width': '100%',
+                    'padding': '12px',
+                    'background': '#ffffff',
+                    'color': '#000000',
+                    'border': 'none',
+                    'border-radius': '0',
+                    'font-weight': '500',
+                    'font-size': '1rem',
+                    'cursor': 'pointer',
+                    'transition': 'all 0.3s ease',
+                    'margin-bottom': '15px'
+                }),
+                html.Div([
+                    html.Span("Already have an account? ", style={'color': '#666666', 'font-size': '0.9rem'}),
+                    html.A("Login", id="switch-to-login", style={'color': '#ffffff', 'cursor': 'pointer', 'text-decoration': 'underline', 'font-size': '0.9rem'})
+                ], style={'text-align': 'center'}),
+                html.Button("✕", id="btn-close-signup", style={
+                    'position': 'absolute',
+                    'top': '15px',
+                    'right': '15px',
+                    'background': 'transparent',
+                    'border': 'none',
+                    'color': '#ffffff',
+                    'font-size': '1.5rem',
+                    'cursor': 'pointer',
+                    'padding': '5px 10px'
+                })
+            ], style={
+                'background': '#000000',
+                'border': '1px solid #1a1a1a',
+                'padding': '40px',
+                'max-width': '400px',
+                'width': '100%',
+                'position': 'relative'
+            })
+        ], style={
+            'position': 'fixed',
+            'top': '0',
+            'left': '0',
+            'width': '100%',
+            'height': '100%',
+            'background': 'rgba(0, 0, 0, 0.8)',
+            'display': 'flex',
+            'align-items': 'center',
+            'justify-content': 'center',
+            'z-index': '10000',
+            'backdrop-filter': 'blur(5px)'
+        })
+    ])
 ], style={'backgroundColor': '#000000', 'min-height': '100vh'})
+
+# Authentication Callbacks
+@app.callback(
+    [Output('login-modal', 'style'),
+     Output('signup-modal', 'style'),
+     Output('login-error', 'children'),
+     Output('login-error', 'style'),
+     Output('signup-error', 'children'),
+     Output('signup-error', 'style'),
+     Output('login-email', 'value'),
+     Output('login-password', 'value'),
+     Output('signup-email', 'value'),
+     Output('signup-password', 'value'),
+     Output('signup-password-confirm', 'value'),
+     Output('user-menu-dropdown', 'style', allow_duplicate=True)],
+    [Input('btn-login', 'n_clicks'),
+     Input('btn-signup', 'n_clicks'),
+     Input('btn-login-menu', 'n_clicks'),
+     Input('btn-signup-menu', 'n_clicks'),
+     Input('btn-close-login', 'n_clicks'),
+     Input('btn-close-signup', 'n_clicks'),
+     Input('switch-to-signup', 'n_clicks'),
+     Input('switch-to-login', 'n_clicks'),
+     Input('btn-login-submit', 'n_clicks'),
+     Input('btn-signup-submit', 'n_clicks')],
+    [State('login-email', 'value'),
+     State('login-password', 'value'),
+     State('signup-email', 'value'),
+     State('signup-password', 'value'),
+     State('signup-password-confirm', 'value'),
+     State('login-modal', 'style'),
+     State('signup-modal', 'style')],
+    prevent_initial_call=True
+)
+def handle_auth_modals(login_btn, signup_btn, login_menu_btn, signup_menu_btn, close_login, close_signup, switch_to_signup, switch_to_login, 
+                       login_submit, signup_submit, login_email, login_pass, signup_email, signup_pass, 
+                       signup_pass_confirm, login_modal_style, signup_modal_style):
+    ctx = dash.callback_context
+    if not ctx.triggered:
+        default_menu_style = {'position': 'absolute', 'top': 'calc(100% + 10px)', 'right': '0', 'background': '#000000', 'border': '1px solid #1a1a1a', 'border-radius': '0', 'padding': '10px 0', 'min-width': '200px', 'display': 'none', 'z-index': '1001', 'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'}
+        return {'display': 'none'}, {'display': 'none'}, '', {'display': 'none'}, '', {'display': 'none'}, None, None, None, None, None, default_menu_style
+    
+    button_id = ctx.triggered[0]['prop_id'].split('.')[0]
+    
+    # Default styles
+    login_style = login_modal_style or {'display': 'none'}
+    signup_style = signup_modal_style or {'display': 'none'}
+    menu_style = {'position': 'absolute', 'top': 'calc(100% + 10px)', 'right': '0', 'background': '#000000', 'border': '1px solid #1a1a1a', 'border-radius': '0', 'padding': '10px 0', 'min-width': '200px', 'display': 'none', 'z-index': '1001', 'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'}
+    login_error = ''
+    login_error_style = {'display': 'none'}
+    signup_error = ''
+    signup_error_style = {'display': 'none'}
+    
+    # Open modals
+    if button_id == 'btn-login' or button_id == 'btn-login-menu':
+        login_style = {'display': 'block'}
+        menu_style = {'position': 'absolute', 'top': 'calc(100% + 10px)', 'right': '0', 'background': '#000000', 'border': '1px solid #1a1a1a', 'border-radius': '0', 'padding': '10px 0', 'min-width': '200px', 'display': 'none', 'z-index': '1001', 'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'}  # Close menu when opening modal
+    elif button_id == 'btn-signup' or button_id == 'btn-signup-menu':
+        signup_style = {'display': 'block'}
+        menu_style = {'position': 'absolute', 'top': 'calc(100% + 10px)', 'right': '0', 'background': '#000000', 'border': '1px solid #1a1a1a', 'border-radius': '0', 'padding': '10px 0', 'min-width': '200px', 'display': 'none', 'z-index': '1001', 'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'}  # Close menu when opening modal
+    elif button_id == 'switch-to-signup':
+        login_style = {'display': 'none'}
+        signup_style = {'display': 'block'}
+    elif button_id == 'switch-to-login':
+        signup_style = {'display': 'none'}
+        login_style = {'display': 'block'}
+    # Close modals
+    elif button_id == 'btn-close-login':
+        login_style = {'display': 'none'}
+    elif button_id == 'btn-close-signup':
+        signup_style = {'display': 'none'}
+    # Submit forms - validation only, actual auth handled by JavaScript
+    elif button_id == 'btn-login-submit':
+        if not login_email or not login_pass:
+            login_error = 'Please fill in all fields'
+            login_error_style = {'display': 'block'}
+        # JavaScript will handle the actual login
+    elif button_id == 'btn-signup-submit':
+        if not signup_email or not signup_pass or not signup_pass_confirm:
+            signup_error = 'Please fill in all fields'
+            signup_error_style = {'display': 'block'}
+        elif signup_pass != signup_pass_confirm:
+            signup_error = 'Passwords do not match'
+            signup_error_style = {'display': 'block'}
+        elif len(signup_pass) < 6:
+            signup_error = 'Password must be at least 6 characters'
+            signup_error_style = {'display': 'block'}
+        # JavaScript will handle the actual signup
+    
+    return login_style, signup_style, login_error, login_error_style, signup_error, signup_error_style, login_email, login_pass, signup_email, signup_pass, signup_pass_confirm, menu_style
+
+# User Menu Dropdown Callback
+@app.callback(
+    Output('user-menu-dropdown', 'style'),
+    [Input('btn-user-menu', 'n_clicks')],
+    [State('user-menu-dropdown', 'style')],
+    prevent_initial_call=True
+)
+def toggle_user_menu(n_clicks, current_style):
+    if current_style is None or current_style.get('display') == 'none' or current_style.get('display') is None:
+        return {'position': 'absolute', 'top': 'calc(100% + 10px)', 'right': '0', 'background': '#000000', 'border': '1px solid #1a1a1a', 'border-radius': '0', 'padding': '10px 0', 'min-width': '200px', 'display': 'block', 'z-index': '1001', 'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'}
+    else:
+        return {'position': 'absolute', 'top': 'calc(100% + 10px)', 'right': '0', 'background': '#000000', 'border': '1px solid #1a1a1a', 'border-radius': '0', 'padding': '10px 0', 'min-width': '200px', 'display': 'none', 'z-index': '1001', 'box-shadow': '0 5px 15px rgba(0, 0, 0, 0.5)'}
 
 @app.callback(
     [Output('active-tab', 'data'),
@@ -219,13 +585,19 @@ def handle_navigation(overview_clicks, predictions_clicks, performance_clicks, f
         'box-shadow': '0 5px 15px rgba(255, 255, 255, 0.3)'
     }
     
+    # Hidden style for menu-only buttons
+    hidden_style = {
+        'display': 'none'
+    }
+    
     ctx = dash.callback_context
     if not ctx.triggered:
-        return 'overview', render_overview_tab(), active_style, default_style, default_style, default_style, default_style, default_style
+        return 'overview', render_overview_tab(), active_style, default_style, hidden_style, hidden_style, default_style, hidden_style
     
     button_id = ctx.triggered[0]['prop_id'].split('.')[0]
     
-    styles = [default_style, default_style, default_style, default_style, default_style, default_style]
+    # nav-performance, nav-features, nav-api are always hidden (menu-only)
+    styles = [default_style, default_style, hidden_style, hidden_style, default_style, hidden_style]
     
     if button_id == 'nav-overview' or not button_id:
         styles[0] = active_style
@@ -234,16 +606,16 @@ def handle_navigation(overview_clicks, predictions_clicks, performance_clicks, f
         styles[1] = active_style
         return 'predictions', render_predictions_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-performance':
-        styles[2] = active_style
+        styles[2] = hidden_style  # Keep hidden
         return 'performance', render_performance_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-features':
-        styles[3] = active_style
+        styles[3] = hidden_style  # Keep hidden
         return 'features', render_features_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-upload':
         styles[4] = active_style
         return 'upload', render_upload_train_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-api':
-        styles[5] = active_style
+        styles[5] = hidden_style  # Keep hidden
         return 'api', render_api_docs_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     
     styles[0] = active_style
@@ -1442,25 +1814,7 @@ def render_api_docs_tab():
                     'margin-bottom': '20px'
                 }),
                 html.Div([
-                    html.P("Local Development:", style={
-                        'color': '#666666',
-                        'font-size': '0.9rem',
-                        'margin-bottom': '10px',
-                        'text-transform': 'uppercase',
-                        'letter-spacing': '1px'
-                    }),
-                    html.Code("http://localhost:5000", style={
-                        'color': '#00ff88',
-                        'font-family': 'Courier New, Monaco, Consolas, monospace',
-                        'font-size': '1.1rem',
-                        'background': '#0a0a0a',
-                        'padding': '10px 15px',
-                        'border-radius': '5px',
-                        'border': '1px solid #1a1a1a',
-                        'display': 'block',
-                        'margin-bottom': '20px'
-                    }),
-                    html.P("Production:", style={
+                    html.P("API Base URL:", style={
                         'color': '#666666',
                         'font-size': '0.9rem',
                         'margin-bottom': '10px',
@@ -1908,10 +2262,7 @@ def render_api_docs_tab():
                 }),
                 html.Pre(html.Code('''import requests
 
-# Local Development
-API_URL = "http://localhost:5000"
-# Production
-# API_URL = "https://www.celestai.earth"
+API_URL = "https://www.celestai.earth"
 
 data = {
     "Orbital Period": 10.5,
@@ -1954,10 +2305,7 @@ print(f"Multiclass: {result['multiclass']['label']}")'''), style={
                     'font-size': '1.3rem',
                     'margin-bottom': '15px'
                 }),
-                html.Pre(html.Code('''// Local Development
-const API_URL = "http://localhost:5000";
-// Production
-// const API_URL = "https://www.celestai.earth";
+                html.Pre(html.Code('''const API_URL = "https://www.celestai.earth";
 
 const data = {
     "Orbital Period": 10.5,
@@ -2017,10 +2365,7 @@ fetch(`${API_URL}/api/predict`, {
     "Star Radius" = 1.0
 } | ConvertTo-Json
 
-# Local Development
-$API_URL = "http://localhost:5000"
-# Production
-# $API_URL = "https://www.celestai.earth"
+$API_URL = "https://www.celestai.earth"
 
 $response = Invoke-RestMethod `
     -Uri "$API_URL/api/predict" `
@@ -4630,6 +4975,27 @@ app.index_string = '''
                 background: rgba(255, 255, 255, 0.2) !important;
                 transform: translateY(-2px);
                 box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                border-radius: 0 !important;
+            }
+            
+            /* User Menu Dropdown Styles */
+            #user-menu-dropdown button:hover {
+                background: #1a1a1a !important;
+            }
+            
+            #user-menu-dropdown {
+                animation: fadeIn 0.2s ease;
+            }
+            
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
             }
             
             /* Modern Card Hover Effects */
@@ -5112,6 +5478,322 @@ app.index_string = '''
         {%app_entry%}
         <footer>
             {%config%}
+            <!-- Firebase SDK -->
+            <script type="module">
+                import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+                import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+                import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+                
+                const firebaseConfig = {
+                    apiKey: "{firebase_api_key}",
+                    authDomain: "{firebase_auth_domain}",
+                    projectId: "{firebase_project_id}",
+                    storageBucket: "{firebase_storage_bucket}",
+                    messagingSenderId: "{firebase_messaging_sender_id}",
+                    appId: "{firebase_app_id}",
+                    measurementId: "{firebase_measurement_id}"
+                };
+                
+                const app = initializeApp(firebaseConfig);
+                const analytics = getAnalytics(app);
+                const auth = getAuth(app);
+                
+                // Make auth available globally
+                window.firebaseAuth = auth;
+                window.firebaseCreateUser = createUserWithEmailAndPassword;
+                window.firebaseSignIn = signInWithEmailAndPassword;
+                window.firebaseSignOut = signOut;
+                window.firebaseOnAuthStateChanged = onAuthStateChanged;
+                
+                // Monitor auth state
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        window.dispatchEvent(new CustomEvent('firebase-auth-changed', { detail: { logged_in: true, email: user.email } }));
+                    } else {
+                        window.dispatchEvent(new CustomEvent('firebase-auth-changed', { detail: { logged_in: false, email: null } }));
+                    }
+                });
+                
+                // Handle login
+                window.handleLogin = async (email, password) => {
+                    try {
+                        await signInWithEmailAndPassword(auth, email, password);
+                        return { success: true, error: null };
+                    } catch (error) {
+                        return { success: false, error: error.message };
+                    }
+                };
+                
+                // Handle signup
+                window.handleSignup = async (email, password) => {
+                    try {
+                        await createUserWithEmailAndPassword(auth, email, password);
+                        return { success: true, error: null };
+                    } catch (error) {
+                        return { success: false, error: error.message };
+                    }
+                };
+                
+                // Handle logout
+                window.handleLogout = async () => {
+                    try {
+                        await signOut(auth);
+                        return { success: true, error: null };
+                    } catch (error) {
+                        return { success: false, error: error.message };
+                    }
+                };
+            </script>
+            <script>
+                // Listen for auth state changes and update UI
+                window.addEventListener('firebase-auth-changed', (e) => {
+                    const { logged_in, email } = e.detail;
+                    const userMenuContent = document.getElementById('user-menu-content');
+                    
+                    if (logged_in) {
+                        if (userMenuContent) {
+                            userMenuContent.innerHTML = `
+                                <div style="padding: 12px 20px; border-bottom: 1px solid #1a1a1a;">
+                                    <div style="color: #666666; font-size: 0.8rem; margin-bottom: 5px;">Logged in as</div>
+                                    <div style="color: #ffffff; font-size: 0.9rem; word-break: break-all;">${email}</div>
+                                </div>
+                                <button id="nav-performance-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;">Model Performance</button>
+                                <button id="nav-features-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; border-top: 1px solid #1a1a1a;">Feature Analysis</button>
+                                <button id="nav-api-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; border-top: 1px solid #1a1a1a;">API Documentation</button>
+                                <div style="border-top: 1px solid #1a1a1a; margin: 8px 0;"></div>
+                                <button id="btn-logout" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;">Logout</button>
+                            `;
+                            const logoutBtn = document.getElementById('btn-logout');
+                            if (logoutBtn) {
+                                logoutBtn.addEventListener('click', async () => {
+                                    await window.handleLogout();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                            
+                            // Add event listeners for menu navigation buttons
+                            const perfMenuBtn = document.getElementById('nav-performance-menu');
+                            if (perfMenuBtn) {
+                                perfMenuBtn.addEventListener('click', () => {
+                                    const navBtn = document.getElementById('nav-performance');
+                                    if (navBtn) navBtn.click();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                            
+                            const featuresMenuBtn = document.getElementById('nav-features-menu');
+                            if (featuresMenuBtn) {
+                                featuresMenuBtn.addEventListener('click', () => {
+                                    const navBtn = document.getElementById('nav-features');
+                                    if (navBtn) navBtn.click();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                            
+                            const apiMenuBtn = document.getElementById('nav-api-menu');
+                            if (apiMenuBtn) {
+                                apiMenuBtn.addEventListener('click', () => {
+                                    const navBtn = document.getElementById('nav-api');
+                                    if (navBtn) navBtn.click();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                        }
+                    } else {
+                        if (userMenuContent) {
+                            userMenuContent.innerHTML = `
+                                <button id="nav-performance-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;">Model Performance</button>
+                                <button id="nav-features-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; border-top: 1px solid #1a1a1a;">Feature Analysis</button>
+                                <button id="nav-api-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; border-top: 1px solid #1a1a1a;">API Documentation</button>
+                                <div style="border-top: 1px solid #1a1a1a; margin: 8px 0;"></div>
+                                <button id="btn-login-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;">Login</button>
+                                <button id="btn-signup-menu" style="width: 100%; padding: 12px 20px; background: transparent; border: none; color: #ffffff; text-align: left; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; border-top: 1px solid #1a1a1a;">Sign Up</button>
+                            `;
+                            
+                            // Add event listeners for menu navigation buttons
+                            const perfMenuBtn2 = document.getElementById('nav-performance-menu');
+                            if (perfMenuBtn2) {
+                                perfMenuBtn2.addEventListener('click', () => {
+                                    const navBtn = document.getElementById('nav-performance');
+                                    if (navBtn) navBtn.click();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                            
+                            const featuresMenuBtn2 = document.getElementById('nav-features-menu');
+                            if (featuresMenuBtn2) {
+                                featuresMenuBtn2.addEventListener('click', () => {
+                                    const navBtn = document.getElementById('nav-features');
+                                    if (navBtn) navBtn.click();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                            
+                            const apiMenuBtn2 = document.getElementById('nav-api-menu');
+                            if (apiMenuBtn2) {
+                                apiMenuBtn2.addEventListener('click', () => {
+                                    const navBtn = document.getElementById('nav-api');
+                                    if (navBtn) navBtn.click();
+                                    const menu = document.getElementById('user-menu-dropdown');
+                                    if (menu) menu.style.display = 'none';
+                                });
+                            }
+                        }
+                    }
+                });
+                
+                // Close modals and menu when clicking outside
+                document.addEventListener('click', (e) => {
+                    const loginModal = document.getElementById('login-modal');
+                    const signupModal = document.getElementById('signup-modal');
+                    const userMenu = document.getElementById('user-menu-dropdown');
+                    const userMenuBtn = document.getElementById('btn-user-menu');
+                    
+                    if (loginModal && loginModal.style.display === 'block') {
+                        if (e.target === loginModal.querySelector('div')) {
+                            loginModal.style.display = 'none';
+                        }
+                    }
+                    
+                    if (signupModal && signupModal.style.display === 'block') {
+                        if (e.target === signupModal.querySelector('div')) {
+                            signupModal.style.display = 'none';
+                        }
+                    }
+                    
+                    // Close user menu when clicking outside
+                    if (userMenu && userMenu.style.display === 'block') {
+                        if (!userMenu.contains(e.target) && e.target !== userMenuBtn) {
+                            userMenu.style.display = 'none';
+                        }
+                    }
+                });
+                
+                // Global event listener for menu navigation buttons (event delegation)
+                document.addEventListener('click', (e) => {
+                    // Handle menu navigation buttons
+                    if (e.target && e.target.id === 'nav-performance-menu') {
+                        const navBtn = document.getElementById('nav-performance');
+                        if (navBtn) {
+                            navBtn.click();
+                            const menu = document.getElementById('user-menu-dropdown');
+                            if (menu) menu.style.display = 'none';
+                        }
+                    }
+                    if (e.target && e.target.id === 'nav-features-menu') {
+                        const navBtn = document.getElementById('nav-features');
+                        if (navBtn) {
+                            navBtn.click();
+                            const menu = document.getElementById('user-menu-dropdown');
+                            if (menu) menu.style.display = 'none';
+                        }
+                    }
+                    if (e.target && e.target.id === 'nav-api-menu') {
+                        const navBtn = document.getElementById('nav-api');
+                        if (navBtn) {
+                            navBtn.click();
+                            const menu = document.getElementById('user-menu-dropdown');
+                            if (menu) menu.style.display = 'none';
+                        }
+                    }
+                });
+                
+                // Handle form submissions
+                document.addEventListener('DOMContentLoaded', () => {
+                    // Use event delegation for dynamically created buttons
+                    document.addEventListener('click', async (e) => {
+                        // Login button in menu
+                        if (e.target && (e.target.id === 'btn-login-menu' || (e.target.id === 'btn-login' && !e.target.closest('#login-modal')))) {
+                            const loginModal = document.getElementById('login-modal');
+                            if (loginModal) {
+                                loginModal.style.display = 'block';
+                                const menu = document.getElementById('user-menu-dropdown');
+                                if (menu) menu.style.display = 'none';
+                            }
+                        }
+                        
+                        // Signup button in menu
+                        if (e.target && (e.target.id === 'btn-signup-menu' || (e.target.id === 'btn-signup' && !e.target.closest('#signup-modal')))) {
+                            const signupModal = document.getElementById('signup-modal');
+                            if (signupModal) {
+                                signupModal.style.display = 'block';
+                                const menu = document.getElementById('user-menu-dropdown');
+                                if (menu) menu.style.display = 'none';
+                            }
+                        }
+                        
+                        // Login submit
+                        if (e.target && e.target.id === 'btn-login-submit') {
+                            e.preventDefault();
+                            const email = document.getElementById('login-email').value;
+                            const password = document.getElementById('login-password').value;
+                            const errorDiv = document.getElementById('login-error');
+                            
+                            if (!email || !password) {
+                                errorDiv.textContent = 'Please fill in all fields';
+                                errorDiv.style.display = 'block';
+                                return;
+                            }
+                            
+                            const result = await window.handleLogin(email, password);
+                            if (result.success) {
+                                document.getElementById('login-modal').style.display = 'none';
+                                document.getElementById('login-email').value = '';
+                                document.getElementById('login-password').value = '';
+                                errorDiv.style.display = 'none';
+                            } else {
+                                errorDiv.textContent = result.error;
+                                errorDiv.style.display = 'block';
+                            }
+                        }
+                        
+                        // Signup submit
+                        if (e.target && e.target.id === 'btn-signup-submit') {
+                            e.preventDefault();
+                            const email = document.getElementById('signup-email').value;
+                            const password = document.getElementById('signup-password').value;
+                            const passwordConfirm = document.getElementById('signup-password-confirm').value;
+                            const errorDiv = document.getElementById('signup-error');
+                            
+                            if (!email || !password || !passwordConfirm) {
+                                errorDiv.textContent = 'Please fill in all fields';
+                                errorDiv.style.display = 'block';
+                                return;
+                            }
+                            
+                            if (password !== passwordConfirm) {
+                                errorDiv.textContent = 'Passwords do not match';
+                                errorDiv.style.display = 'block';
+                                return;
+                            }
+                            
+                            if (password.length < 6) {
+                                errorDiv.textContent = 'Password must be at least 6 characters';
+                                errorDiv.style.display = 'block';
+                                return;
+                            }
+                            
+                            const result = await window.handleSignup(email, password);
+                            if (result.success) {
+                                document.getElementById('signup-modal').style.display = 'none';
+                                document.getElementById('signup-email').value = '';
+                                document.getElementById('signup-password').value = '';
+                                document.getElementById('signup-password-confirm').value = '';
+                                errorDiv.style.display = 'none';
+                            } else {
+                                errorDiv.textContent = result.error;
+                                errorDiv.style.display = 'block';
+                            }
+                        }
+                    });
+                });
+            </script>
             {%scripts%}
             {%renderer%}
         </footer>
@@ -5128,6 +5810,24 @@ def landing_page():
 def serve_landing_assets(path):
     """Serve static assets for landing page from landingpage/ directory"""
     return send_from_directory(os.path.join(os.path.dirname(__file__), 'landingpage'), path)
+
+# Get Firebase config from environment variables
+firebase_api_key = os.getenv('FIREBASE_API_KEY', 'AIzaSyB-fUZP3vRdTiKCyEMbGODasHe1_XvBB4E')
+firebase_auth_domain = os.getenv('FIREBASE_AUTH_DOMAIN', 'celest-ai-38fd6.firebaseapp.com')
+firebase_project_id = os.getenv('FIREBASE_PROJECT_ID', 'celest-ai-38fd6')
+firebase_storage_bucket = os.getenv('FIREBASE_STORAGE_BUCKET', 'celest-ai-38fd6.firebasestorage.app')
+firebase_messaging_sender_id = os.getenv('FIREBASE_MESSAGING_SENDER_ID', '516116176220')
+firebase_app_id = os.getenv('FIREBASE_APP_ID', '1:516116176220:web:bd8e191250cb2bdc7ab599')
+firebase_measurement_id = os.getenv('FIREBASE_MEASUREMENT_ID', 'G-T2VP0P1X5G')
+
+# Replace Firebase config placeholders in index_string (using replace to avoid conflicts with Dash placeholders)
+app.index_string = app.index_string.replace('{firebase_api_key}', firebase_api_key)
+app.index_string = app.index_string.replace('{firebase_auth_domain}', firebase_auth_domain)
+app.index_string = app.index_string.replace('{firebase_project_id}', firebase_project_id)
+app.index_string = app.index_string.replace('{firebase_storage_bucket}', firebase_storage_bucket)
+app.index_string = app.index_string.replace('{firebase_messaging_sender_id}', firebase_messaging_sender_id)
+app.index_string = app.index_string.replace('{firebase_app_id}', firebase_app_id)
+app.index_string = app.index_string.replace('{firebase_measurement_id}', firebase_measurement_id)
 
 if __name__ == '__main__':
     print("Starting Exoplanet Detection Web App...")
