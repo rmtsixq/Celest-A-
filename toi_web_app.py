@@ -143,6 +143,8 @@ app.layout = html.Div([
                 html.Button("Feature Analysis", id="nav-features", className="nav-btn",
                            style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
                 html.Button("Upload & Train", id="nav-upload", className="nav-btn", 
+                           style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'}),
+                html.Button("API Documentation", id="nav-api", className="nav-btn",
                            style={'background': 'transparent', 'border': 'none', 'color': '#ffffff', 'padding': '10px 20px', 'border-radius': '25px', 'margin': '0 5px', 'cursor': 'pointer', 'transition': 'all 0.3s ease', 'font-weight': '500'})
             ], style={'display': 'flex', 'align-items': 'center'})
         ], style={
@@ -181,15 +183,17 @@ app.layout = html.Div([
      Output('nav-predictions', 'style'),
      Output('nav-performance', 'style'),
      Output('nav-features', 'style'),
-     Output('nav-upload', 'style')],
+     Output('nav-upload', 'style'),
+     Output('nav-api', 'style')],
     [Input('nav-overview', 'n_clicks'),
      Input('nav-predictions', 'n_clicks'),
      Input('nav-performance', 'n_clicks'),
      Input('nav-features', 'n_clicks'),
-     Input('nav-upload', 'n_clicks')],
+     Input('nav-upload', 'n_clicks'),
+     Input('nav-api', 'n_clicks')],
     prevent_initial_call=False
 )
-def handle_navigation(overview_clicks, predictions_clicks, performance_clicks, features_clicks, upload_clicks):
+def handle_navigation(overview_clicks, predictions_clicks, performance_clicks, features_clicks, upload_clicks, api_clicks):
     default_style = {
         'background': 'transparent', 
         'border': 'none', 
@@ -217,30 +221,33 @@ def handle_navigation(overview_clicks, predictions_clicks, performance_clicks, f
     
     ctx = dash.callback_context
     if not ctx.triggered:
-        return 'overview', render_overview_tab(), active_style, default_style, default_style, default_style, default_style
+        return 'overview', render_overview_tab(), active_style, default_style, default_style, default_style, default_style, default_style
     
     button_id = ctx.triggered[0]['prop_id'].split('.')[0]
     
-    styles = [default_style, default_style, default_style, default_style, default_style]
+    styles = [default_style, default_style, default_style, default_style, default_style, default_style]
     
     if button_id == 'nav-overview' or not button_id:
         styles[0] = active_style
-        return 'overview', render_overview_tab(), styles[0], styles[1], styles[2], styles[3], styles[4]
+        return 'overview', render_overview_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-predictions':
         styles[1] = active_style
-        return 'predictions', render_predictions_tab(), styles[0], styles[1], styles[2], styles[3], styles[4]
+        return 'predictions', render_predictions_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-performance':
         styles[2] = active_style
-        return 'performance', render_performance_tab(), styles[0], styles[1], styles[2], styles[3], styles[4]
+        return 'performance', render_performance_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-features':
         styles[3] = active_style
-        return 'features', render_features_tab(), styles[0], styles[1], styles[2], styles[3], styles[4]
+        return 'features', render_features_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     elif button_id == 'nav-upload':
         styles[4] = active_style
-        return 'upload', render_upload_train_tab(), styles[0], styles[1], styles[2], styles[3], styles[4]
+        return 'upload', render_upload_train_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
+    elif button_id == 'nav-api':
+        styles[5] = active_style
+        return 'api', render_api_docs_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
     
     styles[0] = active_style
-    return 'overview', render_overview_tab(), styles[0], styles[1], styles[2], styles[3], styles[4]
+    return 'overview', render_overview_tab(), styles[0], styles[1], styles[2], styles[3], styles[4], styles[5]
 
 def render_overview_tab():
     """Render the dataset overview tab"""
@@ -1403,6 +1410,643 @@ def render_upload_train_tab():
                 'background': '#000000'
             })
         ], className="row")
+    ])
+
+def render_api_docs_tab():
+    """Render API documentation tab"""
+    return html.Div([
+        html.Div([
+            html.H2("API Documentation", style={
+                'color': '#ffffff', 
+                'margin-bottom': '10px', 
+                'font-weight': '300', 
+                'font-size': '3rem',
+                'letter-spacing': '2px'
+            }),
+            html.P("REST API for exoplanet classification - Integrate with your applications", style={
+                'color': '#666666', 
+                'font-size': '1rem', 
+                'margin-bottom': '60px',
+                'letter-spacing': '0.5px'
+            })
+        ], style={'text-align': 'center', 'margin-bottom': '60px', 'margin-top': '40px'}),
+        
+        # Base URL Section
+        html.Div([
+            html.Div([
+                html.H3("Base URL", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.8rem',
+                    'letter-spacing': '1px',
+                    'margin-bottom': '20px'
+                }),
+                html.Div([
+                    html.P("Local Development:", style={
+                        'color': '#666666',
+                        'font-size': '0.9rem',
+                        'margin-bottom': '10px',
+                        'text-transform': 'uppercase',
+                        'letter-spacing': '1px'
+                    }),
+                    html.Code("http://localhost:5000", style={
+                        'color': '#00ff88',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '1.1rem',
+                        'background': '#0a0a0a',
+                        'padding': '10px 15px',
+                        'border-radius': '5px',
+                        'border': '1px solid #1a1a1a',
+                        'display': 'block',
+                        'margin-bottom': '20px'
+                    }),
+                    html.P("Production:", style={
+                        'color': '#666666',
+                        'font-size': '0.9rem',
+                        'margin-bottom': '10px',
+                        'text-transform': 'uppercase',
+                        'letter-spacing': '1px'
+                    }),
+                    html.Code("https://www.celestai.earth", style={
+                        'color': '#00ff88',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '1.1rem',
+                        'background': '#0a0a0a',
+                        'padding': '10px 15px',
+                        'border-radius': '5px',
+                        'border': '1px solid #1a1a1a',
+                        'display': 'block'
+                    })
+                ])
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '30px',
+                'margin-bottom': '30px',
+                'border-radius': '0'
+            })
+        ]),
+        
+        # Endpoints Section
+        html.Div([
+            html.H3("Endpoints", style={
+                'color': '#ffffff',
+                'font-weight': '300',
+                'font-size': '1.8rem',
+                'letter-spacing': '1px',
+                'margin-bottom': '30px'
+            }),
+            
+            # Health Check
+            html.Div([
+                html.Div([
+                    html.Span("GET", style={
+                        'background': '#00ff88',
+                        'color': '#000000',
+                        'padding': '5px 15px',
+                        'border-radius': '3px',
+                        'font-weight': '600',
+                        'font-size': '0.85rem',
+                        'margin-right': '15px',
+                        'font-family': 'Courier New, monospace'
+                    }),
+                    html.Span("/api/health", style={
+                        'color': '#ffffff',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '1.1rem'
+                    })
+                ], style={'margin-bottom': '15px'}),
+                html.P("Check if the API is running and models are loaded.", style={
+                    'color': '#cccccc',
+                    'font-size': '0.9rem',
+                    'margin-bottom': '15px'
+                }),
+                html.Div([
+                    html.P("Response:", style={
+                        'color': '#666666',
+                        'font-size': '0.85rem',
+                        'text-transform': 'uppercase',
+                        'letter-spacing': '1px',
+                        'margin-bottom': '10px'
+                    }),
+                    html.Pre(html.Code('''{
+  "status": "healthy",
+  "models_loaded": true,
+  "message": "Celest-A Exoplanet Classification API is running"
+}'''), style={
+                        'color': '#00ff88',
+                        'background': '#0a0a0a',
+                        'padding': '15px',
+                        'border-radius': '5px',
+                        'border': '1px solid #1a1a1a',
+                        'overflow-x': 'auto',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '0.9rem',
+                        'margin': '0'
+                    })
+                ])
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'margin-bottom': '20px',
+                'border-radius': '0'
+            }),
+            
+            # Single Prediction
+            html.Div([
+                html.Div([
+                    html.Span("POST", style={
+                        'background': '#ffaa00',
+                        'color': '#000000',
+                        'padding': '5px 15px',
+                        'border-radius': '3px',
+                        'font-weight': '600',
+                        'font-size': '0.85rem',
+                        'margin-right': '15px',
+                        'font-family': 'Courier New, monospace'
+                    }),
+                    html.Span("/api/predict", style={
+                        'color': '#ffffff',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '1.1rem'
+                    })
+                ], style={'margin-bottom': '15px'}),
+                html.P("Make a single exoplanet classification prediction.", style={
+                    'color': '#cccccc',
+                    'font-size': '0.9rem',
+                    'margin-bottom': '15px'
+                }),
+                html.Div([
+                    html.P("Request Body:", style={
+                        'color': '#666666',
+                        'font-size': '0.85rem',
+                        'text-transform': 'uppercase',
+                        'letter-spacing': '1px',
+                        'margin-bottom': '10px'
+                    }),
+                    html.Pre(html.Code('''{
+  "Orbital Period": 10.5,
+  "Transit Duration": 2.3,
+  "Transit Depth": 500.0,
+  "Planet Radius": 2.5,
+  "Star Eff. Temp": 5500.0,
+  "Stellar log": 4.5,
+  "Star Radius": 1.0
+}'''), style={
+                        'color': '#00ff88',
+                        'background': '#0a0a0a',
+                        'padding': '15px',
+                        'border-radius': '5px',
+                        'border': '1px solid #1a1a1a',
+                        'overflow-x': 'auto',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '0.9rem',
+                        'margin': '0 0 15px 0'
+                    }),
+                    html.P("Response:", style={
+                        'color': '#666666',
+                        'font-size': '0.85rem',
+                        'text-transform': 'uppercase',
+                        'letter-spacing': '1px',
+                        'margin-bottom': '10px'
+                    }),
+                    html.Pre(html.Code('''{
+  "binary": {
+    "prediction": 1,
+    "label": "PLANET",
+    "probabilities": {
+      "false_positive": 0.1234,
+      "planet": 0.8766
+    }
+  },
+  "multiclass": {
+    "prediction": 0,
+    "label": "Confirmed Planet",
+    "probabilities": {
+      "Confirmed Planet": 0.5,
+      "False Positive": 0.3,
+      "Planet Candidate": 0.2
+    }
+  }
+}'''), style={
+                        'color': '#00ff88',
+                        'background': '#0a0a0a',
+                        'padding': '15px',
+                        'border-radius': '5px',
+                        'border': '1px solid #1a1a1a',
+                        'overflow-x': 'auto',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '0.9rem',
+                        'margin': '0'
+                    })
+                ])
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'margin-bottom': '20px',
+                'border-radius': '0'
+            }),
+            
+            # Batch Prediction
+            html.Div([
+                html.Div([
+                    html.Span("POST", style={
+                        'background': '#ffaa00',
+                        'color': '#000000',
+                        'padding': '5px 15px',
+                        'border-radius': '3px',
+                        'font-weight': '600',
+                        'font-size': '0.85rem',
+                        'margin-right': '15px',
+                        'font-family': 'Courier New, monospace'
+                    }),
+                    html.Span("/api/predict/batch", style={
+                        'color': '#ffffff',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '1.1rem'
+                    })
+                ], style={'margin-bottom': '15px'}),
+                html.P("Make multiple predictions at once.", style={
+                    'color': '#cccccc',
+                    'font-size': '0.9rem',
+                    'margin-bottom': '15px'
+                }),
+                html.Div([
+                    html.P("Request Body:", style={
+                        'color': '#666666',
+                        'font-size': '0.85rem',
+                        'text-transform': 'uppercase',
+                        'letter-spacing': '1px',
+                        'margin-bottom': '10px'
+                    }),
+                    html.Pre(html.Code('''{
+  "data": [
+    {
+      "Orbital Period": 10.5,
+      "Transit Duration": 2.3,
+      "Transit Depth": 500.0,
+      "Planet Radius": 2.5,
+      "Star Eff. Temp": 5500.0,
+      "Stellar log": 4.5,
+      "Star Radius": 1.0
+    }
+  ]
+}'''), style={
+                        'color': '#00ff88',
+                        'background': '#0a0a0a',
+                        'padding': '15px',
+                        'border-radius': '5px',
+                        'border': '1px solid #1a1a1a',
+                        'overflow-x': 'auto',
+                        'font-family': 'Courier New, Monaco, Consolas, monospace',
+                        'font-size': '0.9rem',
+                        'margin': '0'
+                    })
+                ])
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'margin-bottom': '20px',
+                'border-radius': '0'
+            })
+        ]),
+        
+        # Required Features
+        html.Div([
+            html.H3("Required Features", style={
+                'color': '#ffffff',
+                'font-weight': '300',
+                'font-size': '1.8rem',
+                'letter-spacing': '1px',
+                'margin-bottom': '30px'
+            }),
+            html.Div([
+                html.Table([
+                    html.Thead([
+                        html.Tr([
+                            html.Th("Feature", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'text-align': 'left',
+                                'font-weight': '500'
+                            }),
+                            html.Th("Description", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'text-align': 'left',
+                                'font-weight': '500'
+                            }),
+                            html.Th("Unit", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'text-align': 'left',
+                                'font-weight': '500'
+                            })
+                        ])
+                    ]),
+                    html.Tbody([
+                        html.Tr([
+                            html.Td("Orbital Period", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Planet orbital period", style={
+                                'color': '#cccccc',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            }),
+                            html.Td("days", style={
+                                'color': '#666666',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            })
+                        ]),
+                        html.Tr([
+                            html.Td("Transit Duration", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Duration of transit event", style={
+                                'color': '#cccccc',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            }),
+                            html.Td("hours", style={
+                                'color': '#666666',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            })
+                        ]),
+                        html.Tr([
+                            html.Td("Transit Depth", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Depth of transit signal", style={
+                                'color': '#cccccc',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            }),
+                            html.Td("ppm", style={
+                                'color': '#666666',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            })
+                        ]),
+                        html.Tr([
+                            html.Td("Planet Radius", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Estimated planet radius", style={
+                                'color': '#cccccc',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            }),
+                            html.Td("Earth radii", style={
+                                'color': '#666666',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            })
+                        ]),
+                        html.Tr([
+                            html.Td("Star Eff. Temp", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Stellar effective temperature", style={
+                                'color': '#cccccc',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            }),
+                            html.Td("Kelvin", style={
+                                'color': '#666666',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            })
+                        ]),
+                        html.Tr([
+                            html.Td("Stellar log", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Stellar surface gravity", style={
+                                'color': '#cccccc',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            }),
+                            html.Td("log₁₀(cm/s²)", style={
+                                'color': '#666666',
+                                'padding': '12px',
+                                'border-bottom': '1px solid #1a1a1a'
+                            })
+                        ]),
+                        html.Tr([
+                            html.Td("Star Radius", style={
+                                'color': '#ffffff',
+                                'padding': '12px',
+                                'font-family': 'Courier New, monospace'
+                            }),
+                            html.Td("Stellar radius", style={
+                                'color': '#cccccc',
+                                'padding': '12px'
+                            }),
+                            html.Td("Solar radii", style={
+                                'color': '#666666',
+                                'padding': '12px'
+                            })
+                        ])
+                    ])
+                ], style={
+                    'width': '100%',
+                    'border-collapse': 'collapse'
+                })
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'overflow-x': 'auto',
+                'border-radius': '0'
+            })
+        ], style={'margin-bottom': '30px'}),
+        
+        # Code Examples
+        html.Div([
+            html.H3("Code Examples", style={
+                'color': '#ffffff',
+                'font-weight': '300',
+                'font-size': '1.8rem',
+                'letter-spacing': '1px',
+                'margin-bottom': '30px'
+            }),
+            
+            # Python Example
+            html.Div([
+                html.H4("Python", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.3rem',
+                    'margin-bottom': '15px'
+                }),
+                html.Pre(html.Code('''import requests
+
+# Local Development
+API_URL = "http://localhost:5000"
+# Production
+# API_URL = "https://www.celestai.earth"
+
+data = {
+    "Orbital Period": 10.5,
+    "Transit Duration": 2.3,
+    "Transit Depth": 500.0,
+    "Planet Radius": 2.5,
+    "Star Eff. Temp": 5500.0,
+    "Stellar log": 4.5,
+    "Star Radius": 1.0
+}
+
+response = requests.post(f"{API_URL}/api/predict", json=data)
+result = response.json()
+
+print(f"Binary: {result['binary']['label']}")
+print(f"Multiclass: {result['multiclass']['label']}")'''), style={
+                    'color': '#00ff88',
+                    'background': '#0a0a0a',
+                    'padding': '20px',
+                    'border-radius': '5px',
+                    'border': '1px solid #1a1a1a',
+                    'overflow-x': 'auto',
+                    'font-family': 'Courier New, Monaco, Consolas, monospace',
+                    'font-size': '0.9rem',
+                    'margin': '0'
+                })
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'margin-bottom': '20px',
+                'border-radius': '0'
+            }),
+            
+            # JavaScript Example
+            html.Div([
+                html.H4("JavaScript", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.3rem',
+                    'margin-bottom': '15px'
+                }),
+                html.Pre(html.Code('''// Local Development
+const API_URL = "http://localhost:5000";
+// Production
+// const API_URL = "https://www.celestai.earth";
+
+const data = {
+    "Orbital Period": 10.5,
+    "Transit Duration": 2.3,
+    "Transit Depth": 500.0,
+    "Planet Radius": 2.5,
+    "Star Eff. Temp": 5500.0,
+    "Stellar log": 4.5,
+    "Star Radius": 1.0
+};
+
+fetch(`${API_URL}/api/predict`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data)
+})
+.then(response => response.json())
+.then(result => {
+    console.log('Binary:', result.binary.label);
+    console.log('Multiclass:', result.multiclass.label);
+});'''), style={
+                    'color': '#00ff88',
+                    'background': '#0a0a0a',
+                    'padding': '20px',
+                    'border-radius': '5px',
+                    'border': '1px solid #1a1a1a',
+                    'overflow-x': 'auto',
+                    'font-family': 'Courier New, Monaco, Consolas, monospace',
+                    'font-size': '0.9rem',
+                    'margin': '0'
+                })
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'margin-bottom': '20px',
+                'border-radius': '0'
+            }),
+            
+            # PowerShell Example
+            html.Div([
+                html.H4("PowerShell", style={
+                    'color': '#ffffff',
+                    'font-weight': '300',
+                    'font-size': '1.3rem',
+                    'margin-bottom': '15px'
+                }),
+                html.Pre(html.Code('''$body = @{
+    "Orbital Period" = 10.5
+    "Transit Duration" = 2.3
+    "Transit Depth" = 500.0
+    "Planet Radius" = 2.5
+    "Star Eff. Temp" = 5500.0
+    "Stellar log" = 4.5
+    "Star Radius" = 1.0
+} | ConvertTo-Json
+
+# Local Development
+$API_URL = "http://localhost:5000"
+# Production
+# $API_URL = "https://www.celestai.earth"
+
+$response = Invoke-RestMethod `
+    -Uri "$API_URL/api/predict" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+
+$response'''), style={
+                    'color': '#00ff88',
+                    'background': '#0a0a0a',
+                    'padding': '20px',
+                    'border-radius': '5px',
+                    'border': '1px solid #1a1a1a',
+                    'overflow-x': 'auto',
+                    'font-family': 'Courier New, Monaco, Consolas, monospace',
+                    'font-size': '0.9rem',
+                    'margin': '0'
+                })
+            ], style={
+                'background': '#0a0a0a',
+                'border': '1px solid #1a1a1a',
+                'padding': '25px',
+                'margin-bottom': '20px',
+                'border-radius': '0'
+            })
+        ])
     ])
 
 def render_features_tab():
